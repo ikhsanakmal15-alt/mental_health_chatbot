@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../auth/login_screen.dart';
+import '../../core/constants/app_colors.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -69,7 +70,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF090B20),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // =========================================================
@@ -81,9 +82,9 @@ class _SplashScreenState extends State<SplashScreen>
                 center: Alignment(0, -0.15),
                 radius: 1.25,
                 colors: [
-                  Color(0xFF261650),
-                  Color(0xFF111333),
-                  Color(0xFF080A1D),
+                  AppColors.surfaceTint,
+                  AppColors.surface,
+                  AppColors.background,
                 ],
                 stops: [
                   0.0,
@@ -105,10 +106,10 @@ class _SplashScreenState extends State<SplashScreen>
               height: 260,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF7C3AED).withValues(alpha: 0.12),
+                color: AppColors.primaryDeep.withValues(alpha: 0.12),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+                    color: AppColors.primary.withValues(alpha: 0.25),
                     blurRadius: 120,
                     spreadRadius: 50,
                   ),
@@ -125,10 +126,10 @@ class _SplashScreenState extends State<SplashScreen>
               height: 300,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF6D28D9).withValues(alpha: 0.10),
+                color: AppColors.primaryDeep.withValues(alpha: 0.10),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.20),
+                    color: AppColors.primary.withValues(alpha: 0.20),
                     blurRadius: 120,
                     spreadRadius: 50,
                   ),
@@ -193,14 +194,14 @@ class _SplashScreenState extends State<SplashScreen>
                         color: Colors.white.withValues(alpha: 0.045),
 
                         border: Border.all(
-                          color: const Color(0xFF8B7ACB)
+                          color: AppColors.textMuted
                               .withValues(alpha: 0.35),
                           width: 1.5,
                         ),
 
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF7C3AED)
+                            color: AppColors.primaryDeep
                                 .withValues(alpha: 0.15),
                             blurRadius: 40,
                             spreadRadius: 2,
@@ -222,14 +223,14 @@ class _SplashScreenState extends State<SplashScreen>
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [
-                                  Color(0xFFB65CFF),
-                                  Color(0xFF7458FF),
-                                  Color(0xFF5EDBD5),
+                                  AppColors.primaryLight,
+                                  AppColors.primaryDeep,
+                                  AppColors.accentTeal,
                                 ],
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF8B5CF6)
+                                  color: AppColors.primary
                                       .withValues(alpha: 0.45),
                                   blurRadius: 45,
                                   spreadRadius: 5,
@@ -240,7 +241,7 @@ class _SplashScreenState extends State<SplashScreen>
                               margin: const EdgeInsets.all(6),
                               decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Color(0xFF101329),
+                                color: AppColors.surface,
                               ),
                               child: Stack(
                                 alignment: Alignment.center,
@@ -251,7 +252,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     child: Icon(
                                       Icons.psychology_rounded,
                                       size: 82,
-                                      color: Color(0xFFB77AFF),
+                                      color: AppColors.primaryLight,
                                     ),
                                   ),
 
@@ -267,13 +268,13 @@ class _SplashScreenState extends State<SplashScreen>
                                             BorderRadius.circular(22),
                                         gradient: const LinearGradient(
                                           colors: [
-                                            Color(0xFF8B4DFF),
-                                            Color(0xFF6155E8),
+                                            AppColors.primary,
+                                            AppColors.primaryDeep,
                                           ],
                                         ),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: const Color(0xFF8B5CF6)
+                                            color: AppColors.primary
                                                 .withValues(alpha: 0.4),
                                             blurRadius: 20,
                                           ),
@@ -302,7 +303,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     child: Icon(
                                       Icons.face_rounded,
                                       size: 100,
-                                      color: Color(0xFF67DDD2),
+                                      color: AppColors.accentTeal,
                                     ),
                                   ),
                                 ],
@@ -332,7 +333,7 @@ class _SplashScreenState extends State<SplashScreen>
                                   style: TextStyle(
                                     fontSize: 40,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF9B78FF),
+                                    color: AppColors.primary,
                                     letterSpacing: -1,
                                   ),
                                 ),
@@ -372,7 +373,7 @@ class _SplashScreenState extends State<SplashScreen>
                                   gradient: LinearGradient(
                                     colors: [
                                       Colors.transparent,
-                                      const Color(0xFFA855F7)
+                                      AppColors.primaryLight
                                           .withValues(alpha: 0.9),
                                     ],
                                   ),
@@ -384,7 +385,7 @@ class _SplashScreenState extends State<SplashScreen>
                               const Icon(
                                 Icons.favorite_rounded,
                                 size: 25,
-                                color: Color(0xFFA855F7),
+                                color: AppColors.primaryLight,
                               ),
 
                               const SizedBox(width: 15),
@@ -395,7 +396,7 @@ class _SplashScreenState extends State<SplashScreen>
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
-                                      const Color(0xFFA855F7)
+                                      AppColors.primaryLight
                                           .withValues(alpha: 0.9),
                                       Colors.transparent,
                                     ],
@@ -496,7 +497,7 @@ class _WavePainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
-      ..color = const Color(0xFF7C3AED).withValues(alpha: 0.25);
+      ..color = AppColors.primaryDeep.withValues(alpha: 0.25);
 
     for (int i = 0; i < 10; i++) {
       final path = Path();

@@ -70,33 +70,27 @@ class _BottomNavState extends State<BottomNav> {
       // =====================================================
 
       bottomNavigationBar: Container(
-        margin: const EdgeInsets.all(14),
-        padding: const EdgeInsets.symmetric(
-          vertical: 10,
-        ),
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
           color: AppColors.surface.withValues(
             alpha: 0.9,
           ),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(
-            color: Colors.white.withValues(
-              alpha: 0.06,
-            ),
-          ),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(
-                alpha: 0.5,
+                alpha: 0.25,
               ),
-              blurRadius: 25,
-              offset: const Offset(0, 12),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
 
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(26),
 
           child: BottomNavigationBar(
             currentIndex: currentIndex,
@@ -113,9 +107,9 @@ class _BottomNavState extends State<BottomNav> {
 
             elevation: 0,
 
-            selectedItemColor: AppColors.primary,
+            selectedItemColor: AppColors.primaryLight,
 
-            unselectedItemColor: Colors.white38,
+            unselectedItemColor: AppColors.textMuted,
 
             showUnselectedLabels: true,
 

@@ -22,7 +22,22 @@ intents:
   - ambiguous_distress
   - out_of_scope
   - nlu_fallback
+  - ask_definition
+  - ask_symptoms
+  - ask_causes
+  - ask_coping
+  - ask_when_help
+  - ask_campus_service
+  - ask_info_menu
 
+
+
+# ==========================================================
+# ENTITIES
+# ==========================================================
+
+entities:
+  - topic
 
 # ==========================================================
 # SLOTS
@@ -33,6 +48,12 @@ slots:
   last_topic:
     type: text
     influence_conversation: true
+    mappings:
+      - type: custom
+
+  last_topic_info:
+    type: text
+    influence_conversation: false
     mappings:
       - type: custom
 
@@ -49,6 +70,7 @@ actions:
   # Action baru (Okt 2026): cek kata kunci krisis dulu, lalu respons templat
   - action_depression_support
   - action_safe_fallback
+  - action_provide_information
   - action_out_of_scope
 
   # Action lama: ada di actions.py tetapi TIDAK dipetakan di rules/stories

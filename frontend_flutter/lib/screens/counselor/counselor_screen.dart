@@ -188,7 +188,7 @@ class _CounselorCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 26,
-                backgroundColor: AppColors.primary.withOpacity(0.2),
+                backgroundColor: AppColors.primary.withValues(alpha: 0.2),
                 child: Icon(icon, color: Colors.white),
               ),
               const SizedBox(width: 12),

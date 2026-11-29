@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import '../../core/constants/app_colors.dart';
 
 class ProfileScreen extends StatelessWidget {
   final String userName;
@@ -23,7 +24,7 @@ class ProfileScreen extends StatelessWidget {
             : userEmail.trim();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF090B20),
+      backgroundColor: AppColors.background,
 
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -57,9 +58,9 @@ class ProfileScreen extends StatelessWidget {
             center: Alignment(0, -0.55),
             radius: 1.35,
             colors: [
-              Color(0xFF261650),
-              Color(0xFF111333),
-              Color(0xFF080A1D),
+              AppColors.surfaceTint,
+              AppColors.surface,
+              AppColors.background,
             ],
             stops: [
               0.0,
@@ -126,8 +127,8 @@ class ProfileScreen extends StatelessWidget {
                             gradient:
                                 const LinearGradient(
                               colors: [
-                                Color(0xFFB65CFF),
-                                Color(0xFF7458FF),
+                                AppColors.primaryLight,
+                                AppColors.primaryDeep,
                               ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
@@ -277,7 +278,7 @@ class ProfileScreen extends StatelessWidget {
                 icon: Icons.person_outline_rounded,
                 title: "Nama Pengguna",
                 value: displayName,
-                color: const Color(0xFF9B78FF),
+                color: AppColors.primary,
               ),
 
               const SizedBox(height: 10),
@@ -286,7 +287,7 @@ class ProfileScreen extends StatelessWidget {
                 icon: Icons.email_outlined,
                 title: "Email",
                 value: displayEmail,
-                color: const Color(0xFF5EDBD5),
+                color: AppColors.accentTeal,
               ),
 
               const SizedBox(height: 10),
@@ -295,7 +296,7 @@ class ProfileScreen extends StatelessWidget {
                 icon: Icons.school_outlined,
                 title: "Status",
                 value: "Mahasiswa",
-                color: const Color(0xFFFFC857),
+                color: AppColors.accentAmber,
               ),
 
               const SizedBox(height: 24),
@@ -320,7 +321,7 @@ class ProfileScreen extends StatelessWidget {
                 title: "Kebijakan Privasi",
                 subtitle:
                     "Informasi mengenai penggunaan dan pengelolaan data",
-                color: const Color(0xFFB77AFF),
+                color: AppColors.primaryLight,
                 onTap: () {
                   _showPrivacyDialog(context);
                 },
@@ -333,7 +334,7 @@ class ProfileScreen extends StatelessWidget {
                 title: "Keamanan Data",
                 subtitle:
                     "Informasi mengenai keamanan data pengguna",
-                color: const Color(0xFF7DDC91),
+                color: AppColors.accentGreen,
                 onTap: () {
                   _showSecurityDialog(context);
                 },
@@ -529,7 +530,7 @@ class ProfileScreen extends StatelessWidget {
 
             const Icon(
               Icons.arrow_forward_ios_rounded,
-              color: Color(0xFFB77AFF),
+              color: AppColors.primaryLight,
               size: 15,
             ),
           ],
@@ -551,7 +552,7 @@ class ProfileScreen extends StatelessWidget {
       builder: (context) {
         return AlertDialog(
           backgroundColor:
-              const Color(0xFF17152F),
+              AppColors.surface,
 
           title: const Text(
             "Kebijakan Privasi",
@@ -583,7 +584,7 @@ class ProfileScreen extends StatelessWidget {
                 "Mengerti",
 
                 style: TextStyle(
-                  color: Color(0xFFB77AFF),
+                  color: AppColors.primaryLight,
                 ),
               ),
             ),
@@ -606,7 +607,7 @@ class ProfileScreen extends StatelessWidget {
       builder: (context) {
         return AlertDialog(
           backgroundColor:
-              const Color(0xFF17152F),
+              AppColors.surface,
 
           title: const Text(
             "Keamanan Data",
@@ -637,7 +638,7 @@ class ProfileScreen extends StatelessWidget {
                 "Mengerti",
 
                 style: TextStyle(
-                  color: Color(0xFFB77AFF),
+                  color: AppColors.primaryLight,
                 ),
               ),
             ),

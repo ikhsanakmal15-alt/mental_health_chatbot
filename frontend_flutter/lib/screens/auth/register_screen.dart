@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
+import '../../core/constants/app_colors.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
@@ -134,7 +135,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF090B20),
+      backgroundColor: AppColors.background,
 
       body: Stack(
         children: [
@@ -149,9 +150,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 center: Alignment(0, -0.25),
                 radius: 1.25,
                 colors: [
-                  Color(0xFF261650),
-                  Color(0xFF111333),
-                  Color(0xFF080A1D),
+                  AppColors.surfaceTint,
+                  AppColors.surface,
+                  AppColors.background,
                 ],
                 stops: [
                   0.0,
@@ -174,11 +175,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
               height: 250,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF7C3AED)
+                color: AppColors.primaryDeep
                     .withValues(alpha: 0.10),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF8B5CF6)
+                    color: AppColors.primary
                         .withValues(alpha: 0.22),
                     blurRadius: 110,
                     spreadRadius: 40,
@@ -200,11 +201,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
               height: 280,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF5EDBD5)
+                color: AppColors.accentTeal
                     .withValues(alpha: 0.06),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF5EDBD5)
+                    color: AppColors.accentTeal
                         .withValues(alpha: 0.12),
                     blurRadius: 120,
                     spreadRadius: 40,
@@ -277,14 +278,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             BorderRadius.circular(30),
 
                         border: Border.all(
-                          color: const Color(0xFF8B7ACB)
+                          color: AppColors.textMuted
                               .withValues(alpha: 0.35),
                           width: 1.2,
                         ),
 
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF7C3AED)
+                            color: AppColors.primaryDeep
                                 .withValues(alpha: 0.12),
                             blurRadius: 30,
                             spreadRadius: 1,
@@ -313,9 +314,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 end:
                                     Alignment.bottomRight,
                                 colors: [
-                                  Color(0xFFB65CFF),
-                                  Color(0xFF7458FF),
-                                  Color(0xFF5EDBD5),
+                                  AppColors.primaryLight,
+                                  AppColors.primaryDeep,
+                                  AppColors.accentTeal,
                                 ],
                               ),
 
@@ -339,7 +340,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               decoration:
                                   const BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Color(0xFF101329),
+                                color: AppColors.surface,
                               ),
 
                               child: Stack(
@@ -360,7 +361,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                           .psychology_rounded,
                                       size: 52,
                                       color:
-                                          Color(0xFFB77AFF),
+                                          AppColors.primaryLight,
                                     ),
                                   ),
 
@@ -443,7 +444,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       Icons.face_rounded,
                                       size: 63,
                                       color:
-                                          Color(0xFF67DDD2),
+                                          AppColors.accentTeal,
                                     ),
                                   ),
                                 ],
@@ -479,7 +480,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     fontWeight:
                                         FontWeight.w700,
                                     color:
-                                        Color(0xFF9B78FF),
+                                        AppColors.primary,
                                     letterSpacing: -0.8,
                                   ),
                                 ),
@@ -546,7 +547,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 Icons.favorite_rounded,
                                 size: 17,
                                 color:
-                                    Color(0xFFA855F7),
+                                    AppColors.primaryLight,
                               ),
 
                               const SizedBox(width: 10),
@@ -646,7 +647,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         prefixIcon:
                             const Icon(
                           Icons.person_outline,
-                          color: Color(0xFFB77AFF),
+                          color: AppColors.primaryLight,
                         ),
 
                         border:
@@ -683,7 +684,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           borderSide:
                               const BorderSide(
                             color:
-                                Color(0xFF9B78FF),
+                                AppColors.primary,
                             width: 1.2,
                           ),
                         ),
@@ -743,7 +744,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         prefixIcon:
                             const Icon(
                           Icons.email_outlined,
-                          color: Color(0xFFB77AFF),
+                          color: AppColors.primaryLight,
                         ),
 
                         border:
@@ -780,7 +781,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           borderSide:
                               const BorderSide(
                             color:
-                                Color(0xFF9B78FF),
+                                AppColors.primary,
                             width: 1.2,
                           ),
                         ),
@@ -840,7 +841,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         prefixIcon:
                             const Icon(
                           Icons.lock_outline,
-                          color: Color(0xFFB77AFF),
+                          color: AppColors.primaryLight,
                         ),
 
                         suffixIcon:
@@ -896,7 +897,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           borderSide:
                               const BorderSide(
                             color:
-                                Color(0xFF9B78FF),
+                                AppColors.primary,
                             width: 1.2,
                           ),
                         ),
@@ -1034,7 +1035,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 text: "Login",
                                 style: TextStyle(
                                   color:
-                                      Color(0xFFB77AFF),
+                                      AppColors.primaryLight,
                                   fontSize: 14,
                                   fontWeight:
                                       FontWeight.bold,

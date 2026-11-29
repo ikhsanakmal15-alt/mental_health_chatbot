@@ -169,3 +169,43 @@ rules:
   steps:
     - intent: out_of_scope
     - action: action_out_of_scope
+
+
+# ============================================================
+# LAYANAN INFORMASI (BARU, NOVEMBER 2026)
+# ============================================================
+
+- rule: Layanan informasi - ask_definition
+  steps:
+    - intent: ask_definition
+    - action: action_provide_information
+
+- rule: Layanan informasi - ask_symptoms
+  steps:
+    - intent: ask_symptoms
+    - action: action_provide_information
+
+- rule: Layanan informasi - ask_causes
+  steps:
+    - intent: ask_causes
+    - action: action_provide_information
+
+- rule: Layanan informasi - ask_coping
+  steps:
+    - intent: ask_coping
+    - action: action_provide_information
+
+- rule: Layanan informasi - ask_when_help
+  steps:
+    - intent: ask_when_help
+    - action: action_provide_information
+
+- rule: Layanan informasi - ask_campus_service
+  steps:
+    - intent: ask_campus_service
+    - action: action_provide_information
+
+- rule: Layanan informasi - ask_info_menu
+  steps:
+    - intent: ask_info_menu
+    - action: action_provide_information

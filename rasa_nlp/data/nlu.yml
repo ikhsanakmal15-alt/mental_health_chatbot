@@ -502,3 +502,190 @@ nlu:
     - saya mau beli tiket pesawat ke Jakarta
     - berapa skor pertandingan sepak bola semalam?
     - tolong buatkan rumus Excel untuk menghitung total
+
+
+# ============================================================
+# LAYANAN INFORMASI (BARU, NOVEMBER 2026)
+# Entity topic: nilai kanonik dipetakan dengan sintaks [teks](topic:nilai)
+# ============================================================
+
+- intent: ask_definition
+  examples: |
+    - apa itu [kecemasan](topic:kecemasan)?
+    - apa itu [stres](topic:stres_akademik)?
+    - apa itu [burn out](topic:burnout)?
+    - apa yang dimaksud dengan [burnout](topic:burnout)?
+    - apa yang dimaksud dengan [motivasi](topic:motivasi)?
+    - apa yang dimaksud dengan [anxiety](topic:kecemasan)?
+    - tolong jelaskan tentang [kecemasan](topic:kecemasan)
+    - tolong jelaskan tentang [stres kuliah](topic:stres_akademik)
+    - tolong jelaskan tentang [kesepian](topic:kesepian)
+    - [stres akademik](topic:stres_akademik) itu apa sih?
+    - [stres](topic:stres_akademik) itu apa sih?
+    - [stres kuliah](topic:stres_akademik) itu apa sih?
+    - bisa jelaskan pengertian [depresi](topic:depresi)?
+    - bisa jelaskan pengertian [burnout](topic:burnout)?
+    - bisa jelaskan pengertian [stres](topic:stres_akademik)?
+    - definisi [motivasi](topic:motivasi) apa ya?
+    - definisi [depresi](topic:depresi) apa ya?
+    - definisi [kesepian](topic:kesepian) apa ya?
+    - saya ingin tahu tentang [burnout](topic:burnout)
+    - saya ingin tahu tentang [percaya diri](topic:percaya_diri)
+    - saya ingin tahu tentang [burn out](topic:burnout)
+    - kasih informasi tentang [stres](topic:stres_akademik) dong
+    - kasih informasi tentang [rasa cemas](topic:kecemasan) dong
+    - kasih informasi tentang [kesepian](topic:kesepian) dong
+    - jelaskan apa itu [gangguan tidur](topic:gangguan_tidur) secara singkat
+    - jelaskan apa itu [burn out](topic:burnout) secara singkat
+    - jelaskan apa itu [anxiety](topic:kecemasan) secara singkat
+    - [depresi](topic:depresi) itu maksudnya gimana?
+    - [gangguan tidur](topic:gangguan_tidur) itu maksudnya gimana?
+    - [kecemasan](topic:kecemasan) itu maksudnya gimana?
+    - mau belajar soal [stres kuliah](topic:stres_akademik)
+    - mau belajar soal [overthinking](topic:overthinking)
+    - mau belajar soal [kecemasan](topic:kecemasan)
+    - apa arti [sulit tidur](topic:gangguan_tidur)?
+    - apa arti [motivasi](topic:motivasi)?
+    - apa arti [burn out](topic:burnout)?
+
+- intent: ask_symptoms
+  examples: |
+    - apa saja ciri-ciri [stres akademik](topic:stres_akademik)?
+    - apa saja ciri-ciri [percaya diri](topic:percaya_diri)?
+    - apa saja ciri-ciri [kecemasan](topic:kecemasan)?
+    - gejala [overthinking](topic:overthinking) itu apa saja?
+    - gejala [stres kuliah](topic:stres_akademik) itu apa saja?
+    - gejala [insomnia](topic:gangguan_tidur) itu apa saja?
+    - bagaimana tanda-tanda [sulit tidur](topic:gangguan_tidur)?
+    - bagaimana tanda-tanda [depresi](topic:depresi)?
+    - bagaimana tanda-tanda [stres kuliah](topic:stres_akademik)?
+    - apa tanda kalau seseorang mengalami [stres akademik](topic:stres_akademik)?
+    - apa tanda kalau seseorang mengalami [burnout](topic:burnout)?
+    - apa tanda kalau seseorang mengalami [insomnia](topic:gangguan_tidur)?
+    - ciri-ciri [stres kuliah](topic:stres_akademik) seperti apa?
+    - ciri-ciri [burnout](topic:burnout) seperti apa?
+    - ciri-ciri [kecemasan](topic:kecemasan) seperti apa?
+    - gimana cara tahu kalau saya mengalami [overthinking](topic:overthinking)?
+    - gimana cara tahu kalau saya mengalami [burn out](topic:burnout)?
+    - gimana cara tahu kalau saya mengalami [percaya diri](topic:percaya_diri)?
+    - apa saja gejala [sulit tidur](topic:gangguan_tidur) pada mahasiswa?
+    - apa saja gejala [rasa cemas](topic:kecemasan) pada mahasiswa?
+    - apa saja gejala [motivasi](topic:motivasi) pada mahasiswa?
+    - tanda [sulit tidur](topic:gangguan_tidur) itu bagaimana?
+    - tanda [depresi](topic:depresi) itu bagaimana?
+    - tanda [burn out](topic:burnout) itu bagaimana?
+
+- intent: ask_causes
+  examples: |
+    - apa penyebab [stres kuliah](topic:stres_akademik)?
+    - apa penyebab [rasa cemas](topic:kecemasan)?
+    - apa penyebab [burnout](topic:burnout)?
+    - kenapa mahasiswa sering mengalami [rasa cemas](topic:kecemasan)?
+    - kenapa mahasiswa sering mengalami [percaya diri](topic:percaya_diri)?
+    - kenapa mahasiswa sering mengalami [overthinking](topic:overthinking)?
+    - faktor apa yang memicu [burn out](topic:burnout)?
+    - faktor apa yang memicu [burnout](topic:burnout)?
+    - faktor apa yang memicu [gangguan tidur](topic:gangguan_tidur)?
+    - penyebab [stres akademik](topic:stres_akademik) pada mahasiswa apa saja?
+    - penyebab [burnout](topic:burnout) pada mahasiswa apa saja?
+    - penyebab [motivasi](topic:motivasi) pada mahasiswa apa saja?
+    - mengapa [gangguan tidur](topic:gangguan_tidur) bisa terjadi?
+    - mengapa [overthinking](topic:overthinking) bisa terjadi?
+    - mengapa [burn out](topic:burnout) bisa terjadi?
+    - apa yang membuat orang mengalami [stres kuliah](topic:stres_akademik)?
+    - apa yang membuat orang mengalami [depresi](topic:depresi)?
+    - apa yang membuat orang mengalami [gangguan tidur](topic:gangguan_tidur)?
+    - kenapa saya bisa [depresi](topic:depresi)?
+    - kenapa saya bisa [rasa minder](topic:percaya_diri)?
+    - kenapa saya bisa [overthinking](topic:overthinking)?
+    - apa pemicu [percaya diri](topic:percaya_diri)?
+    - apa pemicu [anxiety](topic:kecemasan)?
+    - apa pemicu [burn out](topic:burnout)?
+
+- intent: ask_coping
+  examples: |
+    - bagaimana cara mengatasi [anxiety](topic:kecemasan)?
+    - bagaimana cara mengatasi [burnout](topic:burnout)?
+    - bagaimana cara mengatasi [burn out](topic:burnout)?
+    - tips mengatasi [kesepian](topic:kesepian)
+    - tips mengatasi [overthinking](topic:overthinking)
+    - tips mengatasi [sulit tidur](topic:gangguan_tidur)
+    - cara menghadapi [burnout](topic:burnout) gimana?
+    - cara menghadapi [anxiety](topic:kecemasan) gimana?
+    - cara menghadapi [rasa minder](topic:percaya_diri) gimana?
+    - apa yang bisa dilakukan untuk mengurangi [stres kuliah](topic:stres_akademik)?
+    - apa yang bisa dilakukan untuk mengurangi [stres akademik](topic:stres_akademik)?
+    - apa yang bisa dilakukan untuk mengurangi [kecemasan](topic:kecemasan)?
+    - cara mengelola [anxiety](topic:kecemasan)
+    - cara mengelola [rasa cemas](topic:kecemasan)
+    - cara mengelola [kesepian](topic:kesepian)
+    - kasih saran untuk mengatasi [stres kuliah](topic:stres_akademik) dong
+    - kasih saran untuk mengatasi [overthinking](topic:overthinking) dong
+    - kasih saran untuk mengatasi [motivasi belajar](topic:motivasi) dong
+    - bagaimana cara mengurangi [percaya diri](topic:percaya_diri)?
+    - bagaimana cara mengurangi [motivasi belajar](topic:motivasi)?
+    - bagaimana cara mengurangi [burn out](topic:burnout)?
+    - langkah mengatasi [motivasi](topic:motivasi) apa saja?
+    - langkah mengatasi [stres](topic:stres_akademik) apa saja?
+    - langkah mengatasi [kecemasan](topic:kecemasan) apa saja?
+
+- intent: ask_when_help
+  examples: |
+    - kapan saya harus ke psikolog untuk [motivasi](topic:motivasi)?
+    - kapan saya harus ke psikolog untuk [burn out](topic:burnout)?
+    - kapan saya harus ke psikolog untuk [gangguan tidur](topic:gangguan_tidur)?
+    - kapan perlu bantuan profesional untuk [kecemasan](topic:kecemasan)?
+    - kapan perlu bantuan profesional untuk [insomnia](topic:gangguan_tidur)?
+    - kapan perlu bantuan profesional untuk [kesepian](topic:kesepian)?
+    - perlu ke konselor nggak kalau [rasa cemas](topic:kecemasan)?
+    - perlu ke konselor nggak kalau [percaya diri](topic:percaya_diri)?
+    - perlu ke konselor nggak kalau [stres](topic:stres_akademik)?
+    - apakah [burn out](topic:burnout) perlu ditangani profesional?
+    - apakah [motivasi belajar](topic:motivasi) perlu ditangani profesional?
+    - apakah [rasa cemas](topic:kecemasan) perlu ditangani profesional?
+    - kapan [motivasi belajar](topic:motivasi) dianggap serius?
+    - kapan [kecemasan](topic:kecemasan) dianggap serius?
+    - kapan [insomnia](topic:gangguan_tidur) dianggap serius?
+    - sudah waktunya periksa ke psikolog belum kalau [motivasi belajar](topic:motivasi)?
+    - sudah waktunya periksa ke psikolog belum kalau [depresi](topic:depresi)?
+    - sudah waktunya periksa ke psikolog belum kalau [anxiety](topic:kecemasan)?
+    - kapan sebaiknya konsultasi ke ahli soal [sulit tidur](topic:gangguan_tidur)?
+    - kapan sebaiknya konsultasi ke ahli soal [rasa cemas](topic:kecemasan)?
+    - kapan sebaiknya konsultasi ke ahli soal [stres](topic:stres_akademik)?
+    - kapan harus mencari bantuan untuk [gangguan tidur](topic:gangguan_tidur)?
+    - kapan harus mencari bantuan untuk [rasa minder](topic:percaya_diri)?
+    - kapan harus mencari bantuan untuk [stres](topic:stres_akademik)?
+
+- intent: ask_campus_service
+  examples: |
+    - di mana saya bisa konsultasi dengan konselor kampus?
+    - bagaimana cara menghubungi konselor kampus?
+    - layanan konseling kampus ada di mana?
+    - apakah di kampus ada layanan psikolog?
+    - nomor layanan kesehatan jiwa apa ya?
+    - kontak hotline kesehatan mental
+    - apa itu Healing119?
+    - ada layanan bantuan psikologis gratis nggak?
+    - saya mau bertemu konselor kampus
+    - jam buka layanan konseling mahasiswa kapan?
+    - ke mana saya harus pergi kalau butuh bantuan psikolog?
+    - bagaimana cara mendaftar konseling di kampus?
+    - layanan apa saja yang tersedia untuk kesehatan mental mahasiswa?
+    - tolong berikan kontak bantuan konselor
+    - psikolog terdekat di mana?
+    - ada nomor darurat untuk masalah mental?
+
+- intent: ask_info_menu
+  examples: |
+    - informasi apa saja yang tersedia?
+    - kamu bisa kasih info tentang apa saja?
+    - topik apa saja yang bisa kamu jelaskan?
+    - menu informasi kesehatan mental
+    - apa saja yang bisa kamu informasikan?
+    - daftar topik kesehatan mental
+    - info kesehatan mental apa aja?
+    - saya ingin belajar tentang kesehatan mental
+    - edukasi kesehatan mental dong
+    - ada informasi apa di sini?
+    - apa saja fitur informasi di chatbot ini?
+    - saya mau tahu informasi seputar kesehatan mental

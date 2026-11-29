@@ -1,3 +1,4 @@
+import re
 import time
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -11,6 +12,8 @@ from app.services.rasa_service import send_to_rasa
 
 
 router = APIRouter()
+
+OPTION_TAG = re.compile(r"\[\[OPSI:.*?\]\]", re.DOTALL)
 
 
 @router.post("/chat")
@@ -144,15 +147,25 @@ def chat(
     # AMBIL RESPONSE BOT
     # ============================================================
 
-    if rasa_response:
-        bot_reply = rasa_response[0].get(
-            "text",
-            "Maaf, saya belum memahami pesan Anda."
-        )
+    # Rasa (REST channel) memecah satu balasan panjang menjadi
+    # beberapa pesan per paragraf (dipisah baris kosong). Semua bagian
+    # harus digabung kembali, bukan hanya rasa_response[0].
+    parts = [
+        r.get("text", "").strip()
+        for r in (rasa_response or [])
+        if r.get("text")
+    ]
+
+    if parts:
+        bot_reply = "\n\n".join(parts)
     else:
         bot_reply = (
             "Maaf, saya belum memahami pesan Anda."
         )
+
+    # Penanda tombol saran [[OPSI: ...]] hanya untuk layar chat;
+    # jangan disimpan ke riwayat.
+    bot_reply_saved = OPTION_TAG.sub("", bot_reply).strip()
 
     # ============================================================
     # SIMPAN RESPONSE BOT
@@ -164,7 +177,7 @@ def chat(
         db=db,
         chat_id=chat.id,
         sender="bot",
-        message=bot_reply,
+        message=bot_reply_saved,
         commit=False
     )
 

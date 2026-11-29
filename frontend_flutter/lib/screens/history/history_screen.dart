@@ -69,7 +69,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: AppColors.surface.withOpacity(0.9),
+              color: AppColors.surface.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(22),
               border: Border.all(color: Colors.white10),
             ),

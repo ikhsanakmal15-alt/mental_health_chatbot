@@ -1,0 +1,65 @@
+version: "3.1"
+
+nlu:
+
+# ============================================================
+# DATA UJI LAYANAN INFORMASI
+# Kalimat sengaja berbeda dari data latih (nlu.yml).
+# ============================================================
+
+- intent: ask_definition
+  examples: |
+    - burnout itu sebenarnya apa ya?
+    - boleh dijelaskan pengertian depresi?
+    - saya penasaran dengan arti kecemasan
+    - tolong terangkan apa itu overthinking
+    - apa yang dimaksud insomnia?
+    - jelaskan mengenai stres akademik
+
+- intent: ask_symptoms
+  examples: |
+    - gimana ciri orang yang kena burnout?
+    - gejala depresi pada anak kuliah apa saja?
+    - tanda-tanda kecemasan berlebihan itu seperti apa?
+    - bagaimana mengenali insomnia?
+    - apa indikasi seseorang mengalami kesepian?
+
+- intent: ask_causes
+  examples: |
+    - kenapa orang bisa burnout?
+    - apa yang menyebabkan kecemasan saat ujian?
+    - penyebab insomnia pada mahasiswa itu apa?
+    - mengapa saya jadi overthinking terus?
+    - faktor pemicu stres kuliah apa saja?
+
+- intent: ask_coping
+  examples: |
+    - gimana cara keluar dari burnout?
+    - ada tips untuk meredakan kecemasan?
+    - cara agar tidak overthinking apa ya?
+    - bagaimana menangani insomnia?
+    - saran untuk menambah motivasi belajar dong
+
+- intent: ask_when_help
+  examples: |
+    - kapan insomnia harus diperiksakan ke dokter?
+    - apakah burnout perlu ke psikolog?
+    - sejauh mana kecemasan itu sudah perlu bantuan ahli?
+    - kapan waktu yang tepat konsultasi soal depresi?
+    - perlu nggak ke konselor kalau sering merasa kesepian?
+
+- intent: ask_campus_service
+  examples: |
+    - gimana cara saya ketemu konselor di kampus?
+    - ada nomor yang bisa dihubungi untuk bantuan psikologis?
+    - di mana letak layanan konseling mahasiswa?
+    - hotline kesehatan jiwa nomornya berapa?
+    - apakah ada psikolog kampus yang bisa saya temui?
+
+- intent: ask_info_menu
+  examples: |
+    - kamu punya informasi seputar apa saja?
+    - tolong tampilkan daftar topik yang bisa dibahas
+    - saya mau lihat menu edukasi kesehatan mental
+    - info apa yang bisa saya dapat dari chatbot ini?
+    - topik kesehatan mental apa saja yang tersedia?

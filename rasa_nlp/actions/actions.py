@@ -9,6 +9,15 @@
 #   - TIDAK ada data pengguna yang dikirim ke layanan luar dari file ini.
 #   - random hanya dipakai memilih 1 dari 2 templat pada konteks "tugas".
 #
+# PERUBAHAN November 2026 (LAYANAN INFORMASI DALAM CHATBOT):
+#   A. KNOWLEDGE_BASE: 9 topik kesehatan mental (pengertian, ciri-ciri,
+#      penyebab, cara mengatasi, kapan perlu bantuan, sumber).
+#   B. Action baru ActionProvideInformation untuk intent ask_* (mode
+#      informasi) dengan pengaman krisis di awal.
+#   C. Mode curhat (ActionContextualSupport) kini menambahkan blok
+#      "Info singkat" + tombol saran di bawah respons empati.
+#   D. Penanda tombol [[OPSI: a | b]] dibaca aplikasi Flutter.
+#
 # PERUBAHAN Oktober 2026 (setelah review pembimbing):
 #   1. contains_any memakai batas awal kata (bug: "kerja" cocok dengan
 #      "dikerjakan", "uas" dengan "luas", "soal" dengan "persoalan";
@@ -607,6 +616,568 @@ def get_context_text(contexts: List[str]) -> str:
 
 
 # ============================================================
+# BASIS PENGETAHUAN (LAYANAN INFORMASI KESEHATAN MENTAL)
+# ------------------------------------------------------------
+# Dipakai oleh:
+#   1. ActionProvideInformation  -> pertanyaan informasi (intent ask_*)
+#   2. ActionContextualSupport   -> blok "Info singkat" di bawah
+#                                   respons empati (mode curhat)
+#
+# CATATAN PENTING UNTUK PENELITI:
+#   Isi di bawah adalah ringkasan edukatif umum. WAJIB dicocokkan
+#   kembali dengan sumber yang dicantumkan (WHO, APA, Kemenkes, NSF)
+#   dan sebaiknya divalidasi konselor/psikolog sebelum seminar.
+#   Konten ini BUKAN diagnosis.
+# ============================================================
+
+KNOWLEDGE_BASE: Dict[str, Dict[str, Any]] = {
+
+    "stres_akademik": {
+        "nama": "stres akademik",
+        "ringkas": (
+            "Stres akademik adalah tekanan yang muncul ketika tuntutan "
+            "kuliah (tugas, ujian, skripsi) terasa melebihi kemampuan "
+            "atau waktu yang kamu miliki."
+        ),
+        "definisi": (
+            "Stres adalah respons tubuh dan pikiran terhadap tuntutan atau "
+            "tekanan. Pada mahasiswa, stres akademik muncul ketika tuntutan "
+            "kuliah seperti tugas, ujian, deadline, atau skripsi terasa "
+            "melebihi kemampuan atau waktu yang tersedia. Stres ringan dapat "
+            "membantu kita termotivasi, tetapi stres yang berlangsung lama "
+            "dapat mengganggu kesehatan dan proses belajar."
+        ),
+        "gejala": [
+            "Fisik: sakit kepala, otot tegang, mudah lelah",
+            "Emosi: mudah tersinggung, cemas, merasa kewalahan",
+            "Perilaku: menunda-nunda, sulit fokus, pola makan atau tidur berubah",
+        ],
+        "penyebab": [
+            "Tugas dan deadline yang menumpuk",
+            "Tuntutan nilai dari diri sendiri atau keluarga",
+            "Sulit membagi waktu antara kuliah, organisasi, dan pekerjaan",
+            "Ketidakpastian skripsi atau revisi",
+        ],
+        "coping": [
+            "Tulis semua tugas beserta deadline, lalu urutkan prioritasnya",
+            "Pecah tugas besar menjadi langkah kecil yang konkret",
+            "Sisipkan jeda singkat dan usahakan tidur cukup",
+            "Ceritakan bebanmu kepada teman, keluarga, atau dosen pembimbing akademik",
+        ],
+        "kapan_bantuan": (
+            "Pertimbangkan bicara dengan konselor atau psikolog jika stres "
+            "berlangsung berminggu-minggu, mengganggu tidur dan makan, atau "
+            "membuat kuliah dan hubungan sosialmu terganggu."
+        ),
+        "sumber": "WHO; American Psychological Association (APA)",
+    },
+
+    "kecemasan": {
+        "nama": "kecemasan",
+        "ringkas": (
+            "Kecemasan adalah respons wajar terhadap ketidakpastian atau "
+            "ancaman; ia menjadi masalah bila berlebihan dan mengganggu "
+            "aktivitas sehari-hari."
+        ),
+        "definisi": (
+            "Kecemasan (anxiety) adalah perasaan khawatir, takut, atau tegang "
+            "terhadap sesuatu yang belum tentu terjadi. Sebagai respons "
+            "sesaat, misalnya sebelum ujian atau presentasi, ini wajar. "
+            "Kecemasan perlu diperhatikan bila intens, berlangsung lama, "
+            "sulit dikendalikan, dan mengganggu aktivitas."
+        ),
+        "gejala": [
+            "Fisik: jantung berdebar, berkeringat, tangan dingin, napas pendek",
+            "Pikiran: khawatir berlebihan, sulit berkonsentrasi, membayangkan hal terburuk",
+            "Perilaku: gelisah, menghindari situasi tertentu, sulit tidur",
+        ],
+        "penyebab": [
+            "Tekanan akademik seperti ujian, presentasi, dan skripsi",
+            "Takut gagal atau dinilai orang lain",
+            "Kurang tidur dan kelelahan",
+            "Ketidakpastian tentang masa depan atau karier",
+        ],
+        "coping": [
+            "Latihan napas pelan: tarik napas 4 hitungan, tahan, lalu buang perlahan",
+            "Teknik grounding 5-4-3-2-1: sebutkan 5 hal yang terlihat, 4 yang tersentuh, 3 yang terdengar, 2 yang tercium, 1 yang terasa",
+            "Fokus pada hal yang bisa dikendalikan, lalu kerjakan satu langkah kecil",
+            "Kurangi kafein dan jaga jam tidur",
+        ],
+        "kapan_bantuan": (
+            "Cari bantuan profesional bila cemas muncul hampir setiap hari "
+            "selama beberapa minggu, disertai serangan panik, atau membuatmu "
+            "menghindari kuliah dan aktivitas penting."
+        ),
+        "sumber": "WHO; American Psychological Association (APA)",
+    },
+
+    "depresi": {
+        "nama": "depresi",
+        "ringkas": (
+            "Depresi adalah gangguan suasana hati yang ditandai perasaan "
+            "tertekan atau hilang minat dalam waktu lama; ini berbeda dari "
+            "sedih biasa dan dapat ditangani."
+        ),
+        "definisi": (
+            "Depresi adalah gangguan kesehatan mental yang umum, ditandai "
+            "suasana hati yang tertekan atau hilangnya minat pada aktivitas "
+            "hampir sepanjang hari, hampir setiap hari, dalam periode "
+            "sedikitnya sekitar dua minggu. Depresi bukan kelemahan karakter "
+            "dan dapat ditangani dengan bantuan yang tepat. Hanya tenaga "
+            "profesional yang dapat mendiagnosis."
+        ),
+        "gejala": [
+            "Perasaan sedih, hampa, atau putus asa yang menetap",
+            "Hilang minat pada hal yang biasanya disukai",
+            "Energi menurun, mudah lelah, sulit berkonsentrasi",
+            "Perubahan pola tidur dan nafsu makan",
+            "Merasa tidak berharga atau bersalah berlebihan",
+        ],
+        "penyebab": [
+            "Kombinasi faktor biologis, psikologis, dan lingkungan",
+            "Tekanan yang berkepanjangan (akademik, keluarga, finansial)",
+            "Kehilangan, kesepian, atau pengalaman yang berat",
+            "Riwayat depresi dalam keluarga",
+        ],
+        "coping": [
+            "Ceritakan kondisimu kepada orang yang kamu percaya",
+            "Jaga rutinitas dasar: tidur, makan, dan aktivitas ringan",
+            "Lakukan satu kegiatan kecil yang masih memungkinkan hari ini",
+            "Jangan menunggu parah untuk menemui konselor atau psikolog",
+        ],
+        "kapan_bantuan": (
+            "Segera cari bantuan profesional bila gejala berlangsung lebih "
+            "dari dua minggu atau mengganggu aktivitas. Jika muncul pikiran "
+            "untuk menyakiti diri, hubungi orang terdekat dan layanan "
+            "darurat atau Healing119 (119 ekstensi 8) saat itu juga."
+        ),
+        "sumber": "WHO; Kementerian Kesehatan RI; American Psychological Association (APA)",
+    },
+
+    "burnout": {
+        "nama": "burnout",
+        "ringkas": (
+            "Burnout adalah kelelahan fisik dan mental akibat tekanan "
+            "berkepanjangan yang tidak tertangani, disertai berkurangnya "
+            "semangat dan rasa mampu."
+        ),
+        "definisi": (
+            "Burnout adalah kondisi kelelahan akibat stres kronis yang tidak "
+            "berhasil dikelola. WHO menggambarkannya melalui tiga dimensi: "
+            "perasaan terkuras energi, jarak mental atau sikap sinis terhadap "
+            "pekerjaan/aktivitas, dan menurunnya rasa efektif. Pada mahasiswa, "
+            "burnout dapat muncul dari beban kuliah, organisasi, dan "
+            "pekerjaan yang berjalan terus tanpa jeda."
+        ),
+        "gejala": [
+            "Lelah terus-menerus meski sudah istirahat",
+            "Kehilangan semangat atau merasa sinis terhadap kuliah",
+            "Produktivitas dan konsentrasi menurun",
+            "Mudah kesal atau merasa tidak berdaya",
+        ],
+        "penyebab": [
+            "Beban kuliah, organisasi, dan kerja yang terlalu padat",
+            "Kurangnya waktu istirahat dan pemulihan",
+            "Tuntutan perfeksionis terhadap diri sendiri",
+            "Merasa usaha tidak dihargai atau hasilnya tidak terlihat",
+        ],
+        "coping": [
+            "Kurangi atau tunda komitmen yang tidak mendesak",
+            "Jadwalkan waktu istirahat nyata, bukan sambil mengerjakan tugas",
+            "Tetapkan batas jam belajar dan jam tidur",
+            "Bicarakan beban dengan teman, dosen, atau konselor",
+        ],
+        "kapan_bantuan": (
+            "Konsultasikan dengan konselor atau psikolog bila kelelahan "
+            "berlangsung lama, mengganggu fungsi sehari-hari, atau disertai "
+            "perasaan sedih yang mendalam."
+        ),
+        "sumber": "WHO (ICD-11); American Psychological Association (APA)",
+    },
+
+    "gangguan_tidur": {
+        "nama": "gangguan tidur",
+        "ringkas": (
+            "Gangguan tidur seperti sulit tidur (insomnia) dapat memengaruhi "
+            "konsentrasi, suasana hati, dan daya ingat, terutama pada "
+            "mahasiswa."
+        ),
+        "definisi": (
+            "Gangguan tidur adalah kondisi ketika kualitas, waktu, atau "
+            "jumlah tidur terganggu. Insomnia adalah kesulitan memulai atau "
+            "mempertahankan tidur meski ada kesempatan untuk tidur. Orang "
+            "dewasa umumnya membutuhkan sekitar 7-9 jam tidur per malam "
+            "(National Sleep Foundation)."
+        ),
+        "gejala": [
+            "Sulit mulai tidur atau sering terbangun malam hari",
+            "Bangun terlalu dini dan sulit tidur lagi",
+            "Mengantuk, lelah, dan sulit fokus di siang hari",
+            "Suasana hati lebih mudah berubah",
+        ],
+        "penyebab": [
+            "Begadang untuk tugas atau jadwal yang tidak teratur",
+            "Pikiran yang terus berputar karena stres atau cemas",
+            "Penggunaan gawai menjelang tidur",
+            "Konsumsi kafein terlalu sore",
+        ],
+        "coping": [
+            "Tidur dan bangun di jam yang relatif sama setiap hari",
+            "Kurangi layar HP dan kafein menjelang tidur",
+            "Tulis hal yang masih dipikirkan agar tidak berputar di kepala",
+            "Buat suasana kamar gelap, tenang, dan nyaman",
+        ],
+        "kapan_bantuan": (
+            "Periksakan diri bila sulit tidur berlangsung lebih dari "
+            "beberapa minggu, sangat mengganggu aktivitas, atau disertai "
+            "rasa cemas dan sedih yang berat."
+        ),
+        "sumber": "National Sleep Foundation; WHO",
+    },
+
+    "overthinking": {
+        "nama": "overthinking",
+        "ringkas": (
+            "Overthinking adalah kebiasaan memikirkan sesuatu berulang-ulang "
+            "tanpa menemukan solusi, sehingga justru menambah lelah dan cemas."
+        ),
+        "definisi": (
+            "Overthinking bukan istilah diagnosis, tetapi menggambarkan pola "
+            "berpikir yang berputar-putar: mengulang kejadian lalu atau "
+            "mengkhawatirkan masa depan tanpa menghasilkan langkah nyata. "
+            "Dalam psikologi, pola ini berkaitan dengan ruminasi dan "
+            "kekhawatiran berlebih, dan dapat memperburuk cemas serta "
+            "gangguan tidur."
+        ),
+        "gejala": [
+            "Memutar ulang percakapan atau kejadian berulang kali",
+            "Sulit mengambil keputusan karena terlalu banyak kemungkinan",
+            "Pikiran sulit berhenti saat ingin tidur",
+            "Lelah mental padahal belum melakukan apa-apa",
+        ],
+        "penyebab": [
+            "Takut salah atau dinilai orang lain",
+            "Perfeksionisme dan ketidakpastian",
+            "Stres dan kurang istirahat",
+            "Kebiasaan mencari jawaban pasti untuk hal yang tidak bisa dikendalikan",
+        ],
+        "coping": [
+            "Tulis isi pikiran, lalu pisahkan yang bisa dan tidak bisa kamu kendalikan",
+            "Tentukan satu langkah kecil yang bisa dilakukan sekarang",
+            "Beri batas waktu khusus untuk 'waktu khawatir' (misalnya 15 menit)",
+            "Alihkan perhatian lewat aktivitas fisik ringan atau latihan napas",
+        ],
+        "kapan_bantuan": (
+            "Bicarakan dengan konselor bila pikiran berulang itu terjadi "
+            "hampir setiap hari, mengganggu tidur dan kuliah, atau sulit "
+            "kamu hentikan sendiri."
+        ),
+        "sumber": "American Psychological Association (APA)",
+    },
+
+    "kesepian": {
+        "nama": "kesepian",
+        "ringkas": (
+            "Kesepian adalah perasaan kurang terhubung secara sosial; ia "
+            "bisa muncul meski kita dikelilingi banyak orang."
+        ),
+        "definisi": (
+            "Kesepian adalah perasaan tidak nyaman akibat jarak antara "
+            "hubungan sosial yang diinginkan dan yang dimiliki. Kesepian "
+            "berbeda dari sekadar sendirian: seseorang bisa merasa kesepian "
+            "di tengah keramaian, dan bisa nyaman saat sendiri. Mahasiswa "
+            "perantau dan mahasiswa tingkat akhir cukup rentan mengalaminya."
+        ),
+        "gejala": [
+            "Merasa tidak dipahami atau tidak punya tempat bercerita",
+            "Menarik diri dari pergaulan",
+            "Merasa hampa atau sedih saat sendirian",
+            "Sulit memulai atau mempertahankan pertemanan",
+        ],
+        "penyebab": [
+            "Pindah ke lingkungan baru atau jauh dari keluarga",
+            "Kesulitan menemukan lingkar pertemanan yang cocok",
+            "Kesibukan skripsi atau kerja yang mengurangi interaksi",
+            "Pengalaman ditolak atau konflik dengan teman",
+        ],
+        "coping": [
+            "Mulai dari interaksi kecil: menyapa, mengirim pesan, atau mengajak ngobrol",
+            "Ikut kegiatan sesuai minat (UKM, komunitas, kelompok belajar)",
+            "Jaga kontak dengan keluarga atau teman lama",
+            "Ceritakan perasaanmu kepada satu orang yang kamu percaya",
+        ],
+        "kapan_bantuan": (
+            "Pertimbangkan konselor bila kesepian berlangsung lama, disertai "
+            "sedih yang dalam, atau membuatmu menghindari kuliah dan orang lain."
+        ),
+        "sumber": "WHO; American Psychological Association (APA)",
+    },
+
+    "percaya_diri": {
+        "nama": "percaya diri",
+        "ringkas": (
+            "Percaya diri adalah keyakinan pada kemampuan diri; rasa kurang "
+            "percaya diri bisa dilatih lewat langkah kecil dan penilaian "
+            "diri yang lebih realistis."
+        ),
+        "definisi": (
+            "Percaya diri adalah keyakinan terhadap kemampuan diri untuk "
+            "menghadapi tugas atau situasi tertentu. Rasa kurang percaya "
+            "diri sering muncul karena membandingkan diri dengan orang lain, "
+            "takut gagal, atau pengalaman negatif sebelumnya, dan bukan "
+            "bukti bahwa seseorang tidak mampu."
+        ),
+        "gejala": [
+            "Sering meragukan kemampuan sendiri",
+            "Takut berpendapat atau tampil di depan orang lain",
+            "Membandingkan diri secara terus-menerus",
+            "Merasa hasil baik hanya kebetulan",
+        ],
+        "penyebab": [
+            "Perbandingan dengan pencapaian orang lain (termasuk di media sosial)",
+            "Pengalaman gagal atau dikritik",
+            "Standar terhadap diri sendiri yang terlalu tinggi",
+            "Kurangnya pengalaman dan latihan",
+        ],
+        "coping": [
+            "Catat hal-hal yang sudah berhasil kamu lakukan, sekecil apa pun",
+            "Tetapkan target kecil dan bertahap",
+            "Latih keterampilan yang kamu takutkan sedikit demi sedikit",
+            "Ganti kritik pada diri dengan kalimat yang lebih seimbang dan realistis",
+        ],
+        "kapan_bantuan": (
+            "Bicarakan dengan konselor jika rasa tidak percaya diri sangat "
+            "mengganggu kuliah, relasi, atau disertai perasaan tidak berharga "
+            "yang menetap."
+        ),
+        "sumber": "American Psychological Association (APA)",
+    },
+
+    "motivasi": {
+        "nama": "motivasi belajar",
+        "ringkas": (
+            "Motivasi belajar bisa naik turun; menurunnya semangat sering "
+            "berkaitan dengan lelah, tekanan, atau target yang terasa terlalu besar."
+        ),
+        "definisi": (
+            "Motivasi belajar adalah dorongan untuk memulai dan "
+            "mempertahankan kegiatan belajar. Wajar bila motivasi naik "
+            "turun. Penurunan motivasi yang lama bisa berkaitan dengan "
+            "kelelahan, stres, kurang tidur, atau suasana hati yang menurun, "
+            "sehingga perlu dilihat penyebabnya, bukan hanya dipaksa."
+        ),
+        "gejala": [
+            "Menunda-nunda dan sulit memulai",
+            "Kehilangan minat pada kuliah",
+            "Merasa semua usaha sia-sia",
+            "Mudah teralihkan dan cepat bosan",
+        ],
+        "penyebab": [
+            "Kelelahan atau burnout",
+            "Target yang terlalu besar dan tidak jelas",
+            "Kurang tidur dan pola hidup tidak teratur",
+            "Ragu terhadap tujuan atau jurusan",
+        ],
+        "coping": [
+            "Pecah target menjadi langkah 10-15 menit",
+            "Kerjakan bagian paling mudah dulu untuk membangun momentum",
+            "Beri hadiah kecil setelah menyelesaikan tugas",
+            "Belajar bersama teman atau di tempat yang tenang",
+        ],
+        "kapan_bantuan": (
+            "Konsultasikan dengan konselor bila hilangnya semangat "
+            "berlangsung berminggu-minggu dan disertai rasa sedih atau "
+            "hampa yang mengganggu aktivitas."
+        ),
+        "sumber": "American Psychological Association (APA)",
+    },
+}
+
+# Kata kunci -> topik (dipakai bila entity "topic" tidak terdeteksi)
+TOPIC_KEYWORDS: Dict[str, List[str]] = {
+    "stres_akademik": ["stres", "stress", "tertekan", "tekanan kuliah"],
+    "kecemasan": ["cemas", "kecemasan", "anxiety", "anxious", "gelisah", "khawatir"],
+    "depresi": ["depresi", "depression"],
+    "burnout": ["burnout", "burn out", "kelelahan akademik"],
+    "gangguan_tidur": ["insomnia", "sulit tidur", "susah tidur", "gangguan tidur",
+                       "begadang", "pola tidur"],
+    "overthinking": ["overthinking", "over thinking", "terlalu banyak berpikir", "ruminasi"],
+    "kesepian": ["kesepian", "loneliness", "merasa sendiri"],
+    "percaya_diri": ["percaya diri", "minder", "insecure", "imposter"],
+    "motivasi": ["motivasi", "semangat belajar", "malas belajar"],
+}
+
+SECTION_TITLE = {
+    "definisi": "Pengertian",
+    "gejala": "Ciri-ciri umum",
+    "penyebab": "Penyebab yang sering dialami mahasiswa",
+    "coping": "Langkah yang bisa dicoba",
+    "kapan_bantuan": "Kapan perlu bantuan profesional",
+}
+
+INTENT_TO_SECTIONS = {
+    "ask_definition": ["definisi", "gejala"],
+    "ask_symptoms": ["gejala"],
+    "ask_causes": ["penyebab"],
+    "ask_coping": ["coping", "kapan_bantuan"],
+    "ask_when_help": ["kapan_bantuan"],
+}
+
+# Konteks / emosi / intent -> topik KB untuk "Info singkat" pada mode curhat
+CONTEXT_PRIORITY = [
+    ("tidur", "gangguan_tidur"),
+    ("lelah", "burnout"),
+    ("kesepian", "kesepian"),
+    ("percaya_diri", "percaya_diri"),
+    ("motivasi", "motivasi"),
+    ("overthinking", "overthinking"),
+]
+INTENT_TO_TOPIC = {
+    "anxiety": "kecemasan",
+    "stress_academic": "stres_akademik",
+    "sleep_problem": "gangguan_tidur",
+    "loneliness": "kesepian",
+    "self_confidence": "percaya_diri",
+    "motivation": "motivasi",
+}
+
+CAMPUS_SERVICE_TEXT = (
+    "**Layanan dukungan kesehatan mental yang bisa kamu hubungi**\n\n"
+    "• Konselor kampus UNM: buka menu \"Bantuan Konselor\" di aplikasi ini "
+    "untuk melihat kontak yang tersedia.\n"
+    "• Healing119 (Kementerian Kesehatan): telepon 119 lalu pilih ekstensi 8.\n"
+    "• Psikolog atau puskesmas/rumah sakit terdekat bila kamu membutuhkan "
+    "pemeriksaan lebih lanjut.\n"
+    "• Jika ada bahaya yang terasa segera, hubungi layanan darurat atau "
+    "datang ke IGD terdekat.\n\n"
+    "Kamu juga boleh bercerita di sini dulu. Aku chatbot dan tidak "
+    "menggantikan bantuan profesional."
+)
+
+
+# ------------------------------------------------------------
+# Helper: format pesan, opsi (tombol), dan pemilihan topik
+# ------------------------------------------------------------
+
+def with_options(text: str, options: List[str]) -> str:
+    """Menambahkan baris penanda tombol opsi di akhir pesan.
+
+    Format: [[OPSI: a | b | c]]  (dibaca dan dibuang oleh aplikasi
+    Flutter, lalu ditampilkan sebagai tombol saran). Bila middleware
+    atau klien lain tidak mengenalinya, teks utama tetap utuh.
+    """
+    opts = [o for o in options if o][:4]
+    if not opts:
+        return text
+    return text + "\n\n[[OPSI: " + " | ".join(opts) + "]]"
+
+
+def topic_options(topic: str) -> List[str]:
+    nama = KNOWLEDGE_BASE[topic]["nama"]
+    return [
+        f"Apa saja ciri-ciri {nama}?",
+        f"Apa penyebab {nama}?",
+        f"Cara mengatasi {nama}",
+        f"Kapan perlu bantuan untuk {nama}?",
+    ]
+
+
+def default_menu_options() -> List[str]:
+    return [
+        "Apa itu stres akademik?",
+        "Apa itu kecemasan?",
+        "Apa itu burnout?",
+        "Layanan konseling kampus",
+    ]
+
+
+def resolve_topic(tracker: Tracker, use_slot: bool = True) -> Any:
+    """Menentukan topik: entity -> kata kunci -> slot sebelumnya."""
+    message = tracker.latest_message.get("text", "") or ""
+
+    for ent in tracker.latest_message.get("entities", []) or []:
+        if ent.get("entity") == "topic" and ent.get("value") in KNOWLEDGE_BASE:
+            return ent["value"]
+
+    for topic, words in TOPIC_KEYWORDS.items():
+        if contains_any(message, words):
+            return topic
+
+    if use_slot:
+        slot = tracker.get_slot("last_topic_info")
+        if slot in KNOWLEDGE_BASE:
+            return slot
+    return None
+
+
+def _section_lines(kb: Dict[str, Any], key: str) -> str:
+    value = kb[key]
+    body = value if isinstance(value, str) else "\n".join(f"• {x}" for x in value)
+    return f"**{SECTION_TITLE[key]}**\n{body}"
+
+
+def build_info_message(topic: str, intent: str) -> str:
+    kb = KNOWLEDGE_BASE[topic]
+    sections = INTENT_TO_SECTIONS.get(intent, ["definisi", "gejala", "coping"])
+
+    parts = [f"**Informasi: {kb['nama'].capitalize()}**"]
+    parts += [_section_lines(kb, s) for s in sections]
+    parts.append(f"_Sumber: {kb['sumber']}_")
+    parts.append(
+        "Informasi ini bersifat edukatif dan bukan diagnosis. Kalau kamu "
+        "sedang mengalaminya, ceritakan saja, aku siap mendengarkan."
+    )
+    return with_options("\n\n".join(parts), topic_options(topic))
+
+
+def pick_info_topic(contexts: List[str], emotions: List[str], intent: str) -> Any:
+    for ctx, topic in CONTEXT_PRIORITY:
+        if ctx in contexts:
+            return topic
+    if "cemas" in emotions or "presentasi" in contexts:
+        return "kecemasan"
+    if intent in INTENT_TO_TOPIC:
+        return INTENT_TO_TOPIC[intent]
+    if any(c in contexts for c in ("tugas", "ujian", "skripsi")):
+        return "stres_akademik"
+    return None
+
+
+def build_info_snippet(topic: str) -> str:
+    kb = KNOWLEDGE_BASE[topic]
+    return (
+        f"💡 **Info singkat: {kb['nama'].capitalize()}**\n"
+        f"{kb['ringkas']}\n"
+        f"Salah satu langkah yang bisa dicoba: {kb['coping'][0][0].lower()}"
+        f"{kb['coping'][0][1:]}.\n"
+        f"_Sumber: {kb['sumber']}_"
+    )
+
+
+def template_text(domain: Dict[Text, Any], name: str) -> Any:
+    """Mengambil satu teks templat dari domain.yml (responses)."""
+    options = (domain or {}).get("responses", {}).get(name)
+    if not options:
+        return None
+    return random.choice(options).get("text")
+
+
+def send_with_info(
+    dispatcher: CollectingDispatcher,
+    text: str,
+    contexts: List[str],
+    emotions: List[str],
+    intent: str,
+) -> None:
+    """Mengirim respons empati + blok informasi singkat (satu pesan)."""
+    topic = pick_info_topic(contexts, emotions, intent)
+    if topic:
+        text = text.strip() + "\n\n" + build_info_snippet(topic)
+        text = with_options(text, topic_options(topic))
+    dispatcher.utter_message(text=text)
+
+
+# ============================================================
 # ACTION UTAMA
 # ============================================================
 
@@ -659,6 +1230,16 @@ class ActionContextualSupport(Action):
         # Pengaman krisis sudah dijalankan sebelum cabang ini.
         # ----------------------------------------------------
 
+        # ----------------------------------------------------
+        # PERTANYAAN "CARA/TIPS" YANG MENYEBUT TOPIK -> LAYANAN INFORMASI
+        # ----------------------------------------------------
+
+        if intent == "ask_tips":
+            info_topic = resolve_topic(tracker, use_slot=False)
+
+            if info_topic:
+                return deliver_info(dispatcher, info_topic, "ask_coping")
+
         if intent == "ambiguous_distress":
             dispatcher.utter_message(response="utter_ambiguous_clarification")
             return [SlotSet("last_topic", "ambiguous_distress")]
@@ -693,7 +1274,7 @@ class ActionContextualSupport(Action):
                 emotions
             )
 
-            dispatcher.utter_message(text=response)
+            send_with_info(dispatcher, response, contexts, emotions, intent)
 
             return [
                 SlotSet("last_topic", last_topic)
@@ -713,7 +1294,7 @@ class ActionContextualSupport(Action):
                 emotions
             )
 
-            dispatcher.utter_message(text=response)
+            send_with_info(dispatcher, response, contexts, emotions, intent)
 
             return [
                 SlotSet("last_topic", last_topic)
@@ -725,7 +1306,16 @@ class ActionContextualSupport(Action):
 
         if not contexts and intent in INTENT_TO_UTTER:
 
-            dispatcher.utter_message(response=INTENT_TO_UTTER[intent])
+            base_text = template_text(domain, INTENT_TO_UTTER[intent])
+
+            if base_text:
+                send_with_info(
+                    dispatcher, base_text, contexts, emotions, intent
+                )
+            else:
+                dispatcher.utter_message(
+                    response=INTENT_TO_UTTER[intent]
+                )
 
             return [
                 SlotSet("last_topic", last_topic)
@@ -741,7 +1331,7 @@ class ActionContextualSupport(Action):
             message
         )
 
-        dispatcher.utter_message(text=response)
+        send_with_info(dispatcher, response, contexts, emotions, intent)
 
         return [
             SlotSet("last_topic", last_topic)
@@ -1372,3 +1962,81 @@ class ActionOutOfScope(Action):
 
         dispatcher.utter_message(response="utter_out_of_scope")
         return [SlotSet("last_topic", "out_of_scope")]
+
+
+# ============================================================
+# ACTION: LAYANAN INFORMASI KESEHATAN MENTAL (BARU)
+# Intent: ask_definition, ask_symptoms, ask_causes, ask_coping,
+#         ask_when_help, ask_campus_service, ask_info_menu
+# ============================================================
+
+def deliver_info(
+    dispatcher: CollectingDispatcher,
+    topic: str,
+    intent: str,
+) -> List[Dict[Text, Any]]:
+    dispatcher.utter_message(text=build_info_message(topic, intent))
+    return [SlotSet("last_topic_info", topic), SlotSet("last_topic", topic)]
+
+
+class ActionProvideInformation(Action):
+
+    def name(self) -> Text:
+        return "action_provide_information"
+
+    def run(
+        self,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: Dict[Text, Any],
+    ) -> List[Dict[Text, Any]]:
+
+        message = (tracker.latest_message.get("text", "") or "").strip()
+        intent = tracker.latest_message.get("intent", {}).get("name", "")
+
+        # Pengaman krisis selalu didahulukan.
+        if detect_crisis(message):
+            return send_crisis_response(dispatcher)
+
+        if intent == "ask_campus_service":
+            dispatcher.utter_message(
+                text=with_options(
+                    CAMPUS_SERVICE_TEXT,
+                    ["Kapan perlu bantuan profesional?", "Apa itu depresi?",
+                     "Cara mengatasi kecemasan"],
+                )
+            )
+            return []
+
+        if intent == "ask_info_menu":
+            nama = ", ".join(v["nama"] for v in KNOWLEDGE_BASE.values())
+            dispatcher.utter_message(
+                text=with_options(
+                    "**Informasi yang bisa aku bantu jelaskan**\n\n"
+                    f"Topik: {nama}.\n\n"
+                    "Untuk setiap topik kamu bisa bertanya tentang pengertian, "
+                    "ciri-ciri, penyebab, cara mengatasi, dan kapan perlu "
+                    "bantuan profesional. Contoh: \"Apa itu burnout?\" atau "
+                    "\"Cara mengatasi sulit tidur\". Kamu juga bisa langsung "
+                    "bercerita kalau ada yang sedang membebani pikiranmu.",
+                    default_menu_options(),
+                )
+            )
+            return []
+
+        topic = resolve_topic(tracker)
+
+        if topic is None:
+            dispatcher.utter_message(
+                text=with_options(
+                    "Aku bisa memberi informasi tentang stres akademik, "
+                    "kecemasan, depresi, burnout, gangguan tidur, "
+                    "overthinking, kesepian, percaya diri, dan motivasi "
+                    "belajar. Topik mana yang ingin kamu ketahui?",
+                    default_menu_options(),
+                )
+            )
+            return []
+
+        return deliver_info(dispatcher, topic, intent)
+

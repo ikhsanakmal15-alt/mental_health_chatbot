@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../services/api_service.dart';
+import '../../core/constants/app_colors.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -34,21 +35,28 @@ class _ChatScreenState extends State<ChatScreen> {
   // ============================================================
 
   final List<String> suggestions = [
-    "Halo Chatbot 👋",
-    "Banyak deadline 📚",
-    "Saya stres menghadapi ujian",
-    "Tolong beri saya saran",
+    "Apa itu stres akademik?",
+    "Cara mengatasi kecemasan",
+    "Informasi apa saja yang tersedia?",
+    "Layanan konseling kampus",
+    "Saya cemas menghadapi ujian 😟",
   ];
+
+  // Tombol saran dinamis dari balasan terakhir chatbot ([[OPSI: ...]])
+  List<String> botOptions = [];
+
+  List<String> get activeSuggestions =>
+      botOptions.isNotEmpty ? botOptions : suggestions;
 
   // ============================================================
   // COLORS
   // ============================================================
 
-  static const Color bg = Color(0xFF090B20);
-  static const Color purple = Color(0xFF7458FF);
-  static const Color lightPurple = Color(0xFF9B78FF);
-  static const Color cyan = Color(0xFF5EDBD5);
-  static const Color card = Color(0xFF15132D);
+  static const Color bg = AppColors.background;
+  static const Color purple = AppColors.primaryDeep;
+  static const Color lightPurple = AppColors.primary;
+  static const Color cyan = AppColors.accentTeal;
+  static const Color card = AppColors.surface;
 
   // ============================================================
   // SEND MESSAGE
@@ -71,6 +79,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
 
       isTyping = true;
+      botOptions = [];
     });
 
     controller.clear();
@@ -83,7 +92,7 @@ class _ChatScreenState extends State<ChatScreen> {
       // REQUEST KE API
       // ----------------------------------------------------------
 
-      final reply = await ApiService.sendMessage(msg);
+      final reply = await ApiService.sendMessageRich(msg);
 
       if (!mounted) return;
 
@@ -94,9 +103,10 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() {
         messages.add({
           "sender": "bot",
-          "text": reply,
+          "text": reply.text,
         });
 
+        botOptions = reply.options;
         isTyping = false;
       });
 
@@ -113,7 +123,12 @@ class _ChatScreenState extends State<ChatScreen> {
         await tts.setLanguage("id-ID");
         await tts.setSpeechRate(0.48);
         await tts.setPitch(1.0);
-        await tts.speak(reply);
+        // Ucapkan hanya bagian awal agar balasan informasi yang panjang
+        // tidak dibacakan seluruhnya.
+        final spoken = reply.plain;
+        await tts.speak(
+          spoken.length > 380 ? spoken.substring(0, 380) : spoken,
+        );
       } catch (e) {
         debugPrint("TTS Error: $e");
       }
@@ -172,9 +187,9 @@ class _ChatScreenState extends State<ChatScreen> {
         shape: BoxShape.circle,
         gradient: const LinearGradient(
           colors: [
-            Color(0xFFB65CFF),
-            Color(0xFF7458FF),
-            Color(0xFF5EDBD5),
+            AppColors.primaryLight,
+            AppColors.primaryDeep,
+            AppColors.accentTeal,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -191,11 +206,11 @@ class _ChatScreenState extends State<ChatScreen> {
         margin: const EdgeInsets.all(3),
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          color: Color(0xFF101329),
+          color: AppColors.surface,
         ),
         child: const Icon(
           Icons.psychology_rounded,
-          color: Color(0xFFB77AFF),
+          color: AppColors.primaryLight,
           size: 20,
         ),
       ),
@@ -219,7 +234,7 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
       child: const Icon(
         Icons.person_rounded,
-        color: Color(0xFFBBA7FF),
+        color: AppColors.primaryLight,
         size: 18,
       ),
     );
@@ -247,8 +262,8 @@ class _ChatScreenState extends State<ChatScreen> {
         gradient: isUser
             ? const LinearGradient(
                 colors: [
-                  Color(0xFF7458FF),
-                  Color(0xFF8B5CFF),
+                  AppColors.primaryDeep,
+                  AppColors.primary,
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -287,14 +302,93 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
         ],
       ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 14,
-          height: 1.45,
+      child: isUser
+          ? Text(
+              text,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                height: 1.45,
+              ),
+            )
+          : richBotText(text),
+    );
+  }
+
+  // ============================================================
+  // RICH TEXT BOT (**tebal**, _sumber_, poin "• ")
+  // ============================================================
+
+  List<InlineSpan> boldSpans(String line) {
+    final spans = <InlineSpan>[];
+    int last = 0;
+
+    for (final m in RegExp(r'\*\*(.+?)\*\*').allMatches(line)) {
+      if (m.start > last) {
+        spans.add(TextSpan(text: line.substring(last, m.start)));
+      }
+
+      spans.add(
+        TextSpan(
+          text: m.group(1),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
-      ),
+      );
+
+      last = m.end;
+    }
+
+    if (last < line.length) {
+      spans.add(TextSpan(text: line.substring(last)));
+    }
+
+    return spans;
+  }
+
+  Widget richBotText(String text) {
+    const base = TextStyle(
+      color: Colors.white,
+      fontSize: 14,
+      height: 1.45,
+    );
+
+    final children = <Widget>[];
+
+    for (final line in text.split('\n')) {
+      final t = line.trimRight();
+
+      if (t.isEmpty) {
+        children.add(const SizedBox(height: 7));
+        continue;
+      }
+
+      // Baris sumber: _Sumber: ..._
+      if (t.length > 2 && t.startsWith('_') && t.endsWith('_')) {
+        children.add(
+          Text(
+            t.substring(1, t.length - 1),
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.55),
+              fontSize: 11.5,
+              fontStyle: FontStyle.italic,
+              height: 1.4,
+            ),
+          ),
+        );
+        continue;
+      }
+
+      children.add(
+        Text.rich(
+          TextSpan(style: base, children: boldSpans(t)),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: children,
     );
   }
 
@@ -404,9 +498,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
                       colors: [
-                        Color(0xFFB65CFF),
-                        Color(0xFF7458FF),
-                        Color(0xFF5EDBD5),
+                        AppColors.primaryLight,
+                        AppColors.primaryDeep,
+                        AppColors.accentTeal,
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -416,11 +510,11 @@ class _ChatScreenState extends State<ChatScreen> {
                     margin: const EdgeInsets.all(3),
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0xFF101329),
+                      color: AppColors.surface,
                     ),
                     child: const Icon(
                       Icons.psychology_rounded,
-                      color: Color(0xFFB77AFF),
+                      color: AppColors.primaryLight,
                       size: 24,
                     ),
                   ),
@@ -465,7 +559,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             child: const Text(
                               "ONLINE",
                               style: TextStyle(
-                                color: Color(0xFF70DED8),
+                                color: AppColors.accentTeal,
                                 fontSize: 8,
                                 fontWeight:
                                     FontWeight.w700,
@@ -513,9 +607,9 @@ class _ChatScreenState extends State<ChatScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF8B5CF6)
+            AppColors.primary
                 .withValues(alpha: 0.13),
-            const Color(0xFF5EDBD5)
+            AppColors.accentTeal
                 .withValues(alpha: 0.055),
           ],
           begin: Alignment.topLeft,
@@ -535,14 +629,14 @@ class _ChatScreenState extends State<ChatScreen> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: const Color(0xFF9B78FF)
+              color: AppColors.primary
                   .withValues(alpha: 0.13),
               borderRadius:
                   BorderRadius.circular(12),
             ),
             child: const Icon(
               Icons.favorite_rounded,
-              color: Color(0xFFB77AFF),
+              color: AppColors.primaryLight,
               size: 20,
             ),
           ),
@@ -578,13 +672,13 @@ class _ChatScreenState extends State<ChatScreen> {
         padding: const EdgeInsets.symmetric(
           horizontal: 12,
         ),
-        itemCount: suggestions.length,
+        itemCount: activeSuggestions.length,
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: isTyping
                 ? null
                 : () => sendMessage(
-                      suggestions[index],
+                      activeSuggestions[index],
                     ),
             child: Container(
               margin:
@@ -605,7 +699,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               child: Center(
                 child: Text(
-                  suggestions[index],
+                  activeSuggestions[index],
                   style: TextStyle(
                     color: Colors.white
                         .withValues(alpha: 0.62),
@@ -633,7 +727,7 @@ class _ChatScreenState extends State<ChatScreen> {
         10,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF101127)
+        color: AppColors.surface
             .withValues(alpha: 0.96),
         border: Border(
           top: BorderSide(
@@ -706,7 +800,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         BorderRadius.circular(23),
                     borderSide:
                         const BorderSide(
-                      color: Color(0xFF7458FF),
+                      color: AppColors.primaryDeep,
                       width: 1.2,
                     ),
                   ),
@@ -738,8 +832,8 @@ class _ChatScreenState extends State<ChatScreen> {
                         )
                       : const LinearGradient(
                           colors: [
-                            Color(0xFF7458FF),
-                            Color(0xFF9B78FF),
+                            AppColors.primaryDeep,
+                            AppColors.primary,
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -842,9 +936,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                   radius: 1.25,
                   colors: [
-                    Color(0xFF261650),
-                    Color(0xFF111333),
-                    Color(0xFF080A1D),
+                    AppColors.surfaceTint,
+                    AppColors.surface,
+                    AppColors.background,
                   ],
                   stops: [
                     0.0,
@@ -865,7 +959,7 @@ class _ChatScreenState extends State<ChatScreen> {
             right: -100,
             child: _GlowCircle(
               size: 260,
-              color: const Color(0xFF8B5CF6),
+              color: AppColors.primary,
             ),
           ),
 
@@ -878,7 +972,7 @@ class _ChatScreenState extends State<ChatScreen> {
             left: -120,
             child: _GlowCircle(
               size: 250,
-              color: const Color(0xFF5EDBD5),
+              color: AppColors.accentTeal,
             ),
           ),
 
@@ -995,9 +1089,9 @@ class _ChatScreenState extends State<ChatScreen> {
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
                   colors: [
-                    Color(0xFFB65CFF),
-                    Color(0xFF7458FF),
-                    Color(0xFF5EDBD5),
+                    AppColors.primaryLight,
+                    AppColors.primaryDeep,
+                    AppColors.accentTeal,
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -1016,11 +1110,11 @@ class _ChatScreenState extends State<ChatScreen> {
                 margin: const EdgeInsets.all(4),
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Color(0xFF101329),
+                  color: AppColors.surface,
                 ),
                 child: const Icon(
                   Icons.psychology_rounded,
-                  color: Color(0xFFB77AFF),
+                  color: AppColors.primaryLight,
                   size: 39,
                 ),
               ),
@@ -1062,7 +1156,7 @@ class _ChatScreenState extends State<ChatScreen> {
               children: [
                 const Icon(
                   Icons.favorite_rounded,
-                  color: Color(0xFFB77AFF),
+                  color: AppColors.primaryLight,
                   size: 14,
                 ),
                 const SizedBox(width: 6),
@@ -1184,7 +1278,7 @@ class _TypingDotState extends State<_TypingDot>
         height: 5,
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          color: Color(0xFFB77AFF),
+          color: AppColors.primaryLight,
         ),
       ),
     );
