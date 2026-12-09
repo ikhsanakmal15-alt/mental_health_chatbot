@@ -59,27 +59,40 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                   children: [
                     // ---------------- COVER ----------------
                     Container(
-                      height: 130,
+                      height: 200,
                       width: double.infinity,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(AppRadius.hero),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            style.color.withValues(alpha: 0.32),
-                            AppColors.surfaceTint,
-                          ],
-                        ),
                         border: Border.all(
-                          color: style.color.withValues(alpha: 0.25),
+                          color: style.color.withValues(alpha: 0.35),
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: style.color.withValues(alpha: 0.25),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
                       ),
-                      child: Center(
-                        child: Icon(
-                          style.icon,
-                          size: 56,
-                          color: style.color.withValues(alpha: 0.9),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.hero),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            ContentImage(item: item),
+                            const DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0x00000000),
+                                    Color(0x990A0B1A),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),

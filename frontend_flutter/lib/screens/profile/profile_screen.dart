@@ -1,343 +1,240 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_style.dart';
+import '../../widgets/app_widgets.dart';
+import '../../widgets/robot_image.dart';
+import '../auth/login_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   final String userName;
   final String userEmail;
 
+  /// false bila dipakai sebagai tab di navigasi bawah (tanpa tombol kembali).
+  final bool showBack;
+
   const ProfileScreen({
     super.key,
     required this.userName,
     required this.userEmail,
+    this.showBack = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final displayName =
-        userName.trim().isEmpty ? "Mahasiswa" : userName.trim();
-
+    final displayName = userName.trim().isEmpty ? "Mahasiswa" : userName.trim();
     final displayEmail =
-        userEmail.trim().isEmpty
-            ? "Email tidak tersedia"
-            : userEmail.trim();
+        userEmail.trim().isEmpty ? "Email tidak tersedia" : userEmail.trim();
+    final initial = displayName[0].toUpperCase();
 
     return Scaffold(
       backgroundColor: AppColors.background,
-
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
-            size: 20,
-          ),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-
-        title: const Text(
-          "Profil Pengguna",
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0, -0.55),
-            radius: 1.35,
-            colors: [
-              AppColors.surfaceTint,
-              AppColors.surface,
-              AppColors.background,
-            ],
-            stops: [
-              0.0,
-              0.48,
-              1.0,
-            ],
-          ),
-        ),
-
+      body: AppBackground(
         child: SafeArea(
+          bottom: false,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
-              20,
-              20,
-              20,
-              30,
-            ),
-
+                AppSpace.page, 8, AppSpace.page, 32),
             children: [
-              // =========================================================
-              // PROFILE HEADER
-              // =========================================================
-
-              ClipRRect(
-                borderRadius: BorderRadius.circular(26),
-
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: 15,
-                    sigmaY: 15,
-                  ),
-
-                  child: Container(
-                    padding: const EdgeInsets.all(24),
-
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(
-                        alpha: 0.055,
-                      ),
-
-                      borderRadius:
-                          BorderRadius.circular(26),
-
-                      border: Border.all(
-                        color: Colors.white.withValues(
-                          alpha: 0.09,
-                        ),
-                      ),
+              // ---------------- TOP BAR ----------------
+              Row(
+                children: [
+                  if (showBack)
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                          size: 20),
+                    )
+                  else
+                    const SizedBox(width: 12),
+                  const Text(
+                    "Profil Pengguna",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
                     ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
 
-                    child: Column(
-                      children: [
-                        // =================================================
-                        // AVATAR
-                        // =================================================
-
-                        Container(
-                          width: 92,
-                          height: 92,
-
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-
-                            gradient:
-                                const LinearGradient(
-                              colors: [
-                                AppColors.primaryLight,
-                                AppColors.primaryDeep,
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+              // ---------------- KARTU PROFIL ----------------
+              FadeSlideIn(
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+                  decoration: BoxDecoration(
+                    gradient: AppColors.heroGradient,
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.4),
+                        blurRadius: 26,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    children: [
+                      const Positioned(
+                        right: -10,
+                        bottom: -14,
+                        child: Opacity(opacity: 0.35, child: RobotImage(size: 130)),
+                      ),
+                      Column(
+                        children: [
+                          Container(
+                            width: 92,
+                            height: 92,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.2),
+                              border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.7),
+                                  width: 3),
                             ),
-
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                  0xFF8B5CF6,
-                                ).withValues(
-                                  alpha: 0.30,
-                                ),
-                                blurRadius: 25,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-
-                          child: const Icon(
-                            Icons.person_rounded,
-                            color: Colors.white,
-                            size: 48,
-                          ),
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        // =================================================
-                        // NAMA
-                        // =================================================
-
-                        Text(
-                          displayName,
-                          textAlign: TextAlign.center,
-
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-
-                        const SizedBox(height: 6),
-
-                        // =================================================
-                        // EMAIL
-                        // =================================================
-
-                        Text(
-                          displayEmail,
-                          textAlign: TextAlign.center,
-
-                          style: TextStyle(
-                            color: Colors.white.withValues(
-                              alpha: 0.55,
-                            ),
-                            fontSize: 13,
-                          ),
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        // =================================================
-                        // STATUS
-                        // =================================================
-
-                        Container(
-                          padding:
-                              const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 7,
-                          ),
-
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF7DDC91,
-                            ).withValues(
-                              alpha: 0.12,
-                            ),
-
-                            borderRadius:
-                                BorderRadius.circular(20),
-
-                            border: Border.all(
-                              color: const Color(
-                                0xFF7DDC91,
-                              ).withValues(
-                                alpha: 0.20,
+                            alignment: Alignment.center,
+                            child: Text(
+                              initial,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 40,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
-
-                          child: const Row(
-                            mainAxisSize:
-                                MainAxisSize.min,
-
-                            children: [
-                              Icon(
-                                Icons
-                                    .verified_user_rounded,
-                                color: Color(
-                                  0xFF7DDC91,
-                                ),
-                                size: 15,
-                              ),
-
-                              SizedBox(width: 6),
-
-                              Text(
-                                "Pengguna Aktif",
-                                style: TextStyle(
-                                  color: Color(
-                                    0xFF7DDC91,
+                          const SizedBox(height: 14),
+                          Text(
+                            displayName,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            displayEmail,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontSize: 13,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                CircleAvatar(
+                                    radius: 4,
+                                    backgroundColor: Color(0xFF6BE39A)),
+                                SizedBox(width: 8),
+                                Text(
+                                  "Pengguna Aktif",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                  fontSize: 11,
-                                  fontWeight:
-                                      FontWeight.w600,
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
 
-              const SizedBox(height: 24),
-
-              // =========================================================
-              // INFORMASI AKUN
-              // =========================================================
-
-              const Text(
-                "Informasi Akun",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-
+              const SizedBox(height: 26),
+              const Text("Informasi Akun", style: AppText.h2),
               const SizedBox(height: 12),
-
-              _profileInfoCard(
-                icon: Icons.person_outline_rounded,
-                title: "Nama Pengguna",
-                value: displayName,
-                color: AppColors.primary,
-              ),
-
+              _infoCard(Icons.person_rounded, AppColors.primary,
+                  "Nama Pengguna", displayName),
               const SizedBox(height: 10),
-
-              _profileInfoCard(
-                icon: Icons.email_outlined,
-                title: "Email",
-                value: displayEmail,
-                color: AppColors.accentTeal,
-              ),
-
+              _infoCard(Icons.email_rounded, AppColors.accentTeal, "Email",
+                  displayEmail),
               const SizedBox(height: 10),
+              _infoCard(Icons.school_rounded, AppColors.accentAmber, "Status",
+                  "Mahasiswa"),
 
-              _profileInfoCard(
-                icon: Icons.school_outlined,
-                title: "Status",
-                value: "Mahasiswa",
-                color: AppColors.accentAmber,
-              ),
-
-              const SizedBox(height: 24),
-
-              // =========================================================
-              // PRIVASI & KEAMANAN
-              // =========================================================
-
-              const Text(
-                "Privasi & Keamanan",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-
+              const SizedBox(height: 26),
+              const Text("Privasi & Keamanan", style: AppText.h2),
               const SizedBox(height: 12),
-
               _menuCard(
-                icon: Icons.privacy_tip_outlined,
+                icon: Icons.privacy_tip_rounded,
+                color: AppColors.accentBlue,
                 title: "Kebijakan Privasi",
-                subtitle:
-                    "Informasi mengenai penggunaan dan pengelolaan data",
-                color: AppColors.primaryLight,
-                onTap: () {
-                  _showPrivacyDialog(context);
-                },
+                subtitle: "Informasi mengenai penggunaan dan pengelolaan data",
+                onTap: () => _showInfoDialog(
+                  context,
+                  "Kebijakan Privasi",
+                  "Informasi pengguna dan percakapan digunakan untuk mendukung "
+                      "fungsi aplikasi. Hindari memberikan informasi pribadi yang "
+                      "sangat sensitif melalui chatbot.",
+                ),
+              ),
+              const SizedBox(height: 10),
+              _menuCard(
+                icon: Icons.shield_rounded,
+                color: AppColors.accentGreen,
+                title: "Keamanan Data",
+                subtitle: "Informasi mengenai keamanan data pengguna",
+                onTap: () => _showInfoDialog(
+                  context,
+                  "Keamanan Data",
+                  "Gunakan aplikasi dengan bijak dan hindari memasukkan "
+                      "informasi yang sangat sensitif ke dalam percakapan.",
+                ),
               ),
 
-              const SizedBox(height: 10),
-
-              _menuCard(
-                icon: Icons.lock_outline_rounded,
-                title: "Keamanan Data",
-                subtitle:
-                    "Informasi mengenai keamanan data pengguna",
-                color: AppColors.accentGreen,
-                onTap: () {
-                  _showSecurityDialog(context);
-                },
+              const SizedBox(height: 26),
+              // ---------------- KELUAR ----------------
+              GestureDetector(
+                onTap: () => _confirmLogout(context),
+                child: Container(
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(27),
+                    border: Border.all(
+                        color: AppColors.error.withValues(alpha: 0.4)),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.logout_rounded,
+                          color: AppColors.error, size: 20),
+                      SizedBox(width: 10),
+                      Text(
+                        "Keluar",
+                        style: TextStyle(
+                          color: AppColors.error,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Center(
+                child: Text(
+                  "MindCare AI • Versi 1.0",
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                ),
               ),
             ],
           ),
@@ -346,87 +243,33 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // ===========================================================
-  // PROFILE INFO CARD
-  // ===========================================================
-
-  Widget _profileInfoCard({
-    required IconData icon,
-    required String title,
-    required String value,
-    required Color color,
-  }) {
+  // ------------------------------------------------------------
+  Widget _infoCard(IconData icon, Color color, String title, String value) {
     return Container(
-      padding: const EdgeInsets.all(15),
-
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(
-          alpha: 0.055,
-        ),
-
-        borderRadius:
-            BorderRadius.circular(18),
-
-        border: Border.all(
-          color: Colors.white.withValues(
-            alpha: 0.08,
-          ),
-        ),
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
       ),
-
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-
-            decoration: BoxDecoration(
-              color: color.withValues(
-                alpha: 0.13,
-              ),
-
-              borderRadius:
-                  BorderRadius.circular(13),
-            ),
-
-            child: Icon(
-              icon,
-              color: color,
-              size: 22,
-            ),
-          ),
-
-          const SizedBox(width: 13),
-
+          IconTile(icon: icon, color: color, size: 46),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-
-                  style: TextStyle(
-                    color: Colors.white.withValues(
-                      alpha: 0.45,
-                    ),
-                    fontSize: 11,
-                  ),
-                ),
-
-                const SizedBox(height: 4),
-
+                Text(title, style: AppText.caption),
+                const SizedBox(height: 3),
                 Text(
                   value,
-                  maxLines: 2,
-                  overflow:
-                      TextOverflow.ellipsis,
-
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -437,214 +280,112 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // ===========================================================
-  // MENU CARD
-  // ===========================================================
-
   Widget _menuCard({
     required IconData icon,
+    required Color color,
     required String title,
     required String subtitle,
-    required Color color,
     required VoidCallback onTap,
   }) {
     return GestureDetector(
       onTap: onTap,
-
       child: Container(
-        padding: const EdgeInsets.all(15),
-
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(
-            alpha: 0.055,
-          ),
-
-          borderRadius:
-              BorderRadius.circular(18),
-
-          border: Border.all(
-            color: Colors.white.withValues(
-              alpha: 0.08,
-            ),
-          ),
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.border),
         ),
-
         child: Row(
           children: [
-            Container(
-              width: 44,
-              height: 44,
-
-              decoration: BoxDecoration(
-                color: color.withValues(
-                  alpha: 0.13,
-                ),
-
-                borderRadius:
-                    BorderRadius.circular(13),
-              ),
-
-              child: Icon(
-                icon,
-                color: color,
-                size: 22,
-              ),
-            ),
-
-            const SizedBox(width: 13),
-
+            IconTile(icon: icon, color: color, size: 46),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 14,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-
                   const SizedBox(height: 3),
-
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow:
-                        TextOverflow.ellipsis,
-
-                    style: TextStyle(
-                      color: Colors.white.withValues(
-                        alpha: 0.42,
-                      ),
-                      fontSize: 10,
-                    ),
-                  ),
+                  Text(subtitle,
+                      style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                          height: 1.35)),
                 ],
               ),
             ),
-
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
-              color: AppColors.primaryLight,
-              size: 15,
-            ),
+            const Icon(Icons.chevron_right_rounded,
+                color: AppColors.textMuted),
           ],
         ),
       ),
     );
   }
 
-  // ===========================================================
-  // PRIVACY DIALOG
-  // ===========================================================
-
-  void _showPrivacyDialog(
-    BuildContext context,
-  ) {
+  void _showInfoDialog(BuildContext context, String title, String body) {
     showDialog(
       context: context,
-
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor:
-              AppColors.surface,
-
-          title: const Text(
-            "Kebijakan Privasi",
-
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text(title,
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.w800)),
+        content: Text(body,
+            style: const TextStyle(color: Colors.white70, height: 1.5)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Mengerti",
+                style: TextStyle(color: AppColors.primaryLight)),
           ),
-
-          content: const Text(
-            "Informasi pengguna dan percakapan digunakan "
-            "untuk mendukung fungsi aplikasi. Hindari "
-            "memberikan informasi pribadi yang sangat "
-            "sensitif melalui chatbot.",
-            style: TextStyle(
-              color: Colors.white70,
-              height: 1.5,
-            ),
-          ),
-
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-
-              child: const Text(
-                "Mengerti",
-
-                style: TextStyle(
-                  color: AppColors.primaryLight,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+        ],
+      ),
     );
   }
 
-  // ===========================================================
-  // SECURITY DIALOG
-  // ===========================================================
-
-  void _showSecurityDialog(
-    BuildContext context,
-  ) {
+  void _confirmLogout(BuildContext context) {
     showDialog(
       context: context,
-
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor:
-              AppColors.surface,
-
-          title: const Text(
-            "Keamanan Data",
-
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text("Keluar dari akun?",
+            style:
+                TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+        content: const Text(
+          "Kamu perlu login kembali untuk menggunakan MindCare AI.",
+          style: TextStyle(color: Colors.white70, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text("Batal",
+                style: TextStyle(color: AppColors.textSecondary)),
           ),
-
-          content: const Text(
-            "Gunakan aplikasi dengan bijak dan hindari "
-            "memasukkan informasi yang sangat sensitif "
-            "ke dalam percakapan.",
-            style: TextStyle(
-              color: Colors.white70,
-              height: 1.5,
-            ),
-          ),
-
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-
-              child: const Text(
-                "Mengerti",
-
+          TextButton(
+            onPressed: () async {
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.clear();
+              if (!context.mounted) return;
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+                (route) => false,
+              );
+            },
+            child: const Text("Keluar",
                 style: TextStyle(
-                  color: AppColors.primaryLight,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+                    color: AppColors.error, fontWeight: FontWeight.w800)),
+          ),
+        ],
+      ),
     );
   }
 }

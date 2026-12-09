@@ -23,6 +23,58 @@ class CategoryStyle {
 
   const CategoryStyle(this.icon, this.color);
 
+  /// Gambar per kategori (dari assets/images). Beberapa kategori punya
+  /// lebih dari satu gambar; dipilih stabil berdasarkan id konten.
+  static String imageFor(String category, String id) {
+    const base = 'assets/images/';
+    List<String> pics;
+    switch (category.toLowerCase()) {
+      case 'tidur':
+        pics = ['sleep.jpg'];
+        break;
+      case 'napas':
+        pics = ['napas.jpg'];
+        break;
+      case 'anxiety':
+        pics = ['anxiety.jpg'];
+        break;
+      case 'gerak':
+      case 'nutrisi':
+        pics = ['exercise.jpg'];
+        break;
+      case 'fokus':
+        pics = ['productivity.jpg', 'study.jpg'];
+        break;
+      case 'produktivitas':
+        pics = ['productivity.jpg'];
+        break;
+      case 'burnout':
+        pics = ['burnout.jpg'];
+        break;
+      case 'skripsi':
+        pics = ['study.jpg'];
+        break;
+      case 'emosi':
+        pics = ['stress.jpg', 'overthinking.jpg'];
+        break;
+      case 'mindset':
+        pics = ['overthinking.jpg', 'mindset.jpg'];
+        break;
+      case 'digital':
+        pics = ['overthinking.jpg', 'productivity.jpg'];
+        break;
+      case 'sosial':
+      case 'relasi':
+      case 'bantuan':
+        pics = ['stress.jpg', 'bantuan.jpg'];
+        break;
+      default: // Refleksi, dll.
+        pics = ['refleksi.jpg', 'overthinking.jpg'];
+    }
+    final h = id.codeUnits.fold<int>(0, (a, b) => (a * 31 + b) & 0x7fffffff);
+    return base + pics[h % pics.length];
+  }
+
   static CategoryStyle of(String category) {
     switch (category.toLowerCase()) {
       case 'tidur':
@@ -89,6 +141,9 @@ class ContentItem {
   });
 
   CategoryStyle get style => CategoryStyle.of(category);
+
+  /// Path gambar sampul untuk kartu & detail.
+  String get image => CategoryStyle.imageFor(category, id);
 
   /// Dari JSON server (endpoint /tips/ dan /articles/).
   /// Field yang dipakai: id, title, content, category?, summary?,

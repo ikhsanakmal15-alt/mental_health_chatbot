@@ -1,13 +1,16 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 
-import '../../services/api_service.dart';
 import '../../core/constants/app_colors.dart';
+import '../../services/api_service.dart';
+import '../../services/tts_service.dart';
+import '../../widgets/app_widgets.dart';
+import '../../widgets/robot_image.dart';
 
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key});
+  /// 'Informasi' atau 'Konsultasi'.
+  final String initialService;
+
+  const ChatScreen({super.key, this.initialService = 'Informasi'});
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -20,43 +23,54 @@ class _ChatScreenState extends State<ChatScreen> {
 
   final TextEditingController controller = TextEditingController();
   final ScrollController scrollController = ScrollController();
-  final FlutterTts tts = FlutterTts();
 
   // ============================================================
   // STATE
   // ============================================================
 
   bool isTyping = false;
+  late String selectedService;
 
   final List<Map<String, dynamic>> messages = [];
+
+  @override
+  void initState() {
+    super.initState();
+    selectedService = widget.initialService;
+    TtsService.init(); // siapkan mesin suara lebih awal
+  }
 
   // ============================================================
   // SUGGESTIONS
   // ============================================================
 
-  final List<String> suggestions = [
+  final List<String> informationSuggestions = [
     "Apa itu stres akademik?",
-    "Cara mengatasi kecemasan",
-    "Informasi apa saja yang tersedia?",
-    "Layanan konseling kampus",
+    "Mengenali tanda-tanda kecemasan",
+    "Cara menjaga kesehatan mental",
+  ];
+
+  final List<String> consultationSuggestions = [
     "Saya cemas menghadapi ujian 😟",
+    "Akhir-akhir ini saya merasa lelah",
+    "Saya ingin menceritakan masalah saya",
   ];
 
   // Tombol saran dinamis dari balasan terakhir chatbot ([[OPSI: ...]])
   List<String> botOptions = [];
 
-  List<String> get activeSuggestions =>
-      botOptions.isNotEmpty ? botOptions : suggestions;
+  List<String> get activeSuggestions => botOptions.isNotEmpty
+      ? botOptions
+      : (selectedService == 'Informasi'
+          ? informationSuggestions
+          : consultationSuggestions);
 
-  // ============================================================
-  // COLORS
-  // ============================================================
-
-  static const Color bg = AppColors.background;
-  static const Color purple = AppColors.primaryDeep;
-  static const Color lightPurple = AppColors.primary;
-  static const Color cyan = AppColors.accentTeal;
-  static const Color card = AppColors.surface;
+  void selectService(String service) {
+    setState(() {
+      selectedService = service;
+      botOptions = [];
+    });
+  }
 
   // ============================================================
   // SEND MESSAGE
@@ -65,12 +79,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> sendMessage([String? text]) async {
     final String msg = text ?? controller.text.trim();
 
-
     if (msg.isEmpty || isTyping) return;
-
-    // ------------------------------------------------------------
-    // TAMPILKAN PESAN USER TERLEBIH DAHULU
-    // ------------------------------------------------------------
 
     setState(() {
       messages.add({
@@ -83,22 +92,12 @@ class _ChatScreenState extends State<ChatScreen> {
     });
 
     controller.clear();
-
-    // Scroll setelah pesan user muncul
     scrollToBottom();
 
     try {
-      // ----------------------------------------------------------
-      // REQUEST KE API
-      // ----------------------------------------------------------
-
       final reply = await ApiService.sendMessageRich(msg);
 
       if (!mounted) return;
-
-      // ----------------------------------------------------------
-      // TAMPILKAN RESPONS BOT SEGERA
-      // ----------------------------------------------------------
 
       setState(() {
         messages.add({
@@ -110,45 +109,16 @@ class _ChatScreenState extends State<ChatScreen> {
         isTyping = false;
       });
 
-      // Scroll setelah respons bot tampil
       scrollToBottom();
 
-      // ----------------------------------------------------------
-      // TTS
-      // ----------------------------------------------------------
-      // TTS dijalankan SETELAH bot tampil.
-      
-
-      try {
-        await tts.setLanguage("id-ID");
-        await tts.setSpeechRate(0.48);
-        await tts.setPitch(1.0);
-        // Ucapkan hanya bagian awal agar balasan informasi yang panjang
-        // tidak dibacakan seluruhnya.
-        final spoken = reply.plain;
-        await tts.speak(
-          spoken.length > 380 ? spoken.substring(0, 380) : spoken,
-        );
-      } catch (e) {
-        debugPrint("TTS Error: $e");
-      }
+      // Suara dijalankan SETELAH balasan bot tampil.
+      _speak(reply.plain);
     } catch (e) {
-      // ----------------------------------------------------------
-      // ERROR
-      // ----------------------------------------------------------
-
       if (!mounted) return;
 
       setState(() {
         isTyping = false;
-
-        messages.add({
-          "sender": "bot",
-          "text": "Maaf, sistem belum tersedia.",
-        });
       });
-
-      scrollToBottom();
 
       debugPrint("Chat Error: $e");
     }
@@ -176,66 +146,42 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // ============================================================
-  // BOT AVATAR
+  // SUARA (TTS)
   // ============================================================
 
-  Widget botAvatar() {
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          colors: [
-            AppColors.primaryLight,
-            AppColors.primaryDeep,
-            AppColors.accentTeal,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: purple.withValues(alpha: 0.28),
-            blurRadius: 12,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
-      child: Container(
-        margin: const EdgeInsets.all(3),
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: AppColors.surface,
-        ),
-        child: const Icon(
-          Icons.psychology_rounded,
-          color: AppColors.primaryLight,
-          size: 20,
-        ),
-      ),
-    );
+  /// Suara balasan diputar otomatis (tanpa tombol/ikon di tampilan).
+  Future<void> _speak(String text) async {
+    final result = await TtsService.speak(text);
+    if (result == TtsResult.failed) {
+      debugPrint('TTS tidak dapat diputar');
+    }
+  }
+
+  void _newConversation() {
+    TtsService.stop();
+    setState(() {
+      messages.clear();
+      botOptions = [];
+      isTyping = false;
+    });
   }
 
   // ============================================================
-  // USER AVATAR
+  // AVATAR USER
   // ============================================================
 
   Widget userAvatar() {
     return Container(
-      width: 34,
-      height: 34,
-      decoration: BoxDecoration(
+      width: 36,
+      height: 36,
+      decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        color: purple.withValues(alpha: 0.18),
-        border: Border.all(
-          color: lightPurple.withValues(alpha: 0.25),
-        ),
+        color: Color(0xFF2B2560),
       ),
       child: const Icon(
         Icons.person_rounded,
         color: AppColors.primaryLight,
-        size: 18,
+        size: 20,
       ),
     );
   }
@@ -244,70 +190,37 @@ class _ChatScreenState extends State<ChatScreen> {
   // CHAT BUBBLE
   // ============================================================
 
-  Widget bubble(
-    String text,
-    bool isUser,
-  ) {
+  Widget bubble(String text, bool isUser) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 5),
       constraints: BoxConstraints(
-        maxWidth:
-            MediaQuery.of(context).size.width * 0.74,
+        maxWidth: MediaQuery.of(context).size.width * 0.74,
       ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       decoration: BoxDecoration(
-        gradient: isUser
-            ? const LinearGradient(
-                colors: [
-                  AppColors.primaryDeep,
-                  AppColors.primary,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              )
-            : LinearGradient(
-                colors: [
-                  Colors.white.withValues(alpha: 0.075),
-                  Colors.white.withValues(alpha: 0.045),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+        color: isUser ? AppColors.primary : AppColors.card,
         borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(18),
-          topRight: const Radius.circular(18),
-          bottomLeft: Radius.circular(
-            isUser ? 18 : 5,
-          ),
-          bottomRight: Radius.circular(
-            isUser ? 5 : 18,
-          ),
+          topLeft: const Radius.circular(22),
+          topRight: const Radius.circular(22),
+          bottomLeft: Radius.circular(isUser ? 22 : 6),
+          bottomRight: Radius.circular(isUser ? 6 : 22),
         ),
-        border: isUser
-            ? null
-            : Border.all(
-                color:
-                    Colors.white.withValues(alpha: 0.08),
-              ),
-        boxShadow: [
-          if (isUser)
-            BoxShadow(
-              color:
-                  purple.withValues(alpha: 0.18),
-              blurRadius: 12,
-              spreadRadius: 1,
-            ),
-        ],
+        boxShadow: isUser
+            ? [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.25),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : AppColors.softShadow,
       ),
       child: isUser
           ? Text(
               text,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 14,
+                fontSize: 14.5,
                 height: 1.45,
               ),
             )
@@ -347,9 +260,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget richBotText(String text) {
     const base = TextStyle(
-      color: Colors.white,
-      fontSize: 14,
-      height: 1.45,
+      color: AppColors.textPrimary,
+      fontSize: 14.5,
+      height: 1.5,
     );
 
     final children = <Widget>[];
@@ -367,11 +280,37 @@ class _ChatScreenState extends State<ChatScreen> {
         children.add(
           Text(
             t.substring(1, t.length - 1),
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.55),
+            style: const TextStyle(
+              color: AppColors.textMuted,
               fontSize: 11.5,
               fontStyle: FontStyle.italic,
               height: 1.4,
+            ),
+          ),
+        );
+        continue;
+      }
+
+      // Poin daftar: "• ..." atau "- ..."
+      final isBullet = t.startsWith('• ') || t.startsWith('- ');
+      if (isBullet) {
+        children.add(
+          Padding(
+            padding: const EdgeInsets.only(left: 4, top: 2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Text('•', style: base),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(style: base, children: boldSpans(t.substring(2))),
+                  ),
+                ),
+              ],
             ),
           ),
         );
@@ -398,31 +337,17 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget typingIndicator() {
     return Padding(
-      padding: const EdgeInsets.only(
-        left: 12,
-        right: 12,
-        bottom: 8,
-      ),
+      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
       child: Row(
         children: [
-          botAvatar(),
-
+          const RobotAvatar(size: 36),
           const SizedBox(width: 9),
-
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 10,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color:
-                  Colors.white.withValues(alpha: 0.055),
-              borderRadius:
-                  BorderRadius.circular(16),
-              border: Border.all(
-                color:
-                    Colors.white.withValues(alpha: 0.07),
-              ),
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: AppColors.softShadow,
             ),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
@@ -435,16 +360,10 @@ class _ChatScreenState extends State<ChatScreen> {
               ],
             ),
           ),
-
           const SizedBox(width: 9),
-
-          Text(
+          const Text(
             "AI sedang mengetik...",
-            style: TextStyle(
-              color:
-                  Colors.white.withValues(alpha: 0.38),
-              fontSize: 11,
-            ),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 11),
           ),
         ],
       ),
@@ -456,206 +375,173 @@ class _ChatScreenState extends State<ChatScreen> {
   // ============================================================
 
   Widget buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        12,
-        8,
-        12,
-        4,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(6, 8, 6, 12),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+        boxShadow: AppColors.softShadow,
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: 15,
-            sigmaY: 15,
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.white.withValues(alpha: 0.085),
-                  Colors.white.withValues(alpha: 0.045),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius:
-                  BorderRadius.circular(22),
-              border: Border.all(
-                color:
-                    Colors.white.withValues(alpha: 0.09),
-              ),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: AppColors.textPrimary,
+              size: 21,
             ),
-            child: Row(
+            onPressed: () => Navigator.pop(context),
+          ),
+          const RobotAvatar(size: 48),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Logo kecil
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.primaryLight,
-                        AppColors.primaryDeep,
-                        AppColors.accentTeal,
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  child: Container(
-                    margin: const EdgeInsets.all(3),
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.surface,
-                    ),
-                    child: const Icon(
-                      Icons.psychology_rounded,
-                      color: AppColors.primaryLight,
-                      size: 24,
-                    ),
+                Text(
+                  "MindCare AI",
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-
-                const SizedBox(width: 12),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Text(
-                            "MindCare AI",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight:
-                                  FontWeight.w700,
-                            ),
-                          ),
-
-                          const SizedBox(width: 7),
-
-                          Container(
-                            padding:
-                                const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: cyan.withValues(
-                                alpha: 0.12,
-                              ),
-                              borderRadius:
-                                  BorderRadius.circular(
-                                20,
-                              ),
-                            ),
-                            child: const Text(
-                              "ONLINE",
-                              style: TextStyle(
-                                color: AppColors.accentTeal,
-                                fontSize: 8,
-                                fontWeight:
-                                    FontWeight.w700,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ],
+                SizedBox(height: 2),
+                Row(
+                  children: [
+                    CircleAvatar(radius: 4, backgroundColor: AppColors.success),
+                    SizedBox(width: 6),
+                    Text(
+                      "Online",
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.5,
                       ),
-
-                      const SizedBox(height: 4),
-
-                      Text(
-                        "Teman untuk mendengarkan ceritamu",
-                        style: TextStyle(
-                          color: Colors.white
-                              .withValues(alpha: 0.48),
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-        ),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_horiz_rounded,
+                color: AppColors.textPrimary),
+            color: AppColors.surfaceHigh,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            onSelected: (v) {
+              if (v == 'new') _newConversation();
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'new', child: Text('Percakapan baru')),
+            ],
+          ),
+        ],
       ),
     );
   }
 
   // ============================================================
-  // WELCOME CARD
+  // PILIH LAYANAN (RINGKAS)
   // ============================================================
 
-  Widget welcomeCard() {
+  Widget serviceSelector() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(
-        12,
-        8,
-        12,
-        10,
-      ),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.primary
-                .withValues(alpha: 0.13),
-            AppColors.accentTeal
-                .withValues(alpha: 0.055),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color:
-              Colors.white.withValues(alpha: 0.07),
-        ),
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: AppColors.softShadow,
       ),
-      child: Row(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: AppColors.primary
-                  .withValues(alpha: 0.13),
-              borderRadius:
-                  BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.favorite_rounded,
-              color: AppColors.primaryLight,
-              size: 20,
-            ),
-          ),
-
-          const SizedBox(width: 11),
-
-          const Expanded(
-            child: Text(
-              "Aku di sini untuk mendengarkan kamu. "
-              "Ceritakan apa yang sedang kamu rasakan, "
-              "tanpa perlu takut dihakimi.",
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 12,
-                height: 1.45,
+          Row(
+            children: [
+              Container(
+                width: 24,
+                height: 24,
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.info_outline_rounded,
+                    color: Colors.white, size: 15),
               ),
-            ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Pilih layanan sesuai kebutuhanmu:',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          Row(
+            children: [
+              _servicePill(
+                title: 'Informasi',
+                icon: Icons.info_rounded,
+                selected: selectedService == 'Informasi',
+                onTap: () => selectService('Informasi'),
+              ),
+              const SizedBox(width: 8),
+              _servicePill(
+                title: 'Konsultasi',
+                icon: Icons.favorite_rounded,
+                selected: selectedService == 'Konsultasi',
+                onTap: () => selectService('Konsultasi'),
+              ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _servicePill({
+    required String title,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        height: 38,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryDeep : AppColors.glass,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? AppColors.primaryDeep : AppColors.border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon,
+                size: 17,
+                color: selected ? Colors.white : AppColors.primary),
+            const SizedBox(width: 7),
+            Text(
+              title,
+              style: TextStyle(
+                color: selected ? Colors.white : AppColors.primaryLight,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -666,44 +552,30 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget suggestionsWidget() {
     return SizedBox(
-      height: 42,
+      height: 44,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: activeSuggestions.length,
         itemBuilder: (context, index) {
           return GestureDetector(
-            onTap: isTyping
-                ? null
-                : () => sendMessage(
-                      activeSuggestions[index],
-                    ),
+            onTap: isTyping ? null : () => sendMessage(activeSuggestions[index]),
             child: Container(
-              margin:
-                  const EdgeInsets.only(right: 9),
-              padding:
-                  const EdgeInsets.symmetric(
-                horizontal: 14,
-              ),
+              margin: const EdgeInsets.only(right: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: Colors.white
-                    .withValues(alpha: 0.055),
-                borderRadius:
-                    BorderRadius.circular(22),
-                border: Border.all(
-                  color: Colors.white
-                      .withValues(alpha: 0.08),
-                ),
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppColors.border),
+                boxShadow: AppColors.softShadow,
               ),
               child: Center(
                 child: Text(
                   activeSuggestions[index],
-                  style: TextStyle(
-                    color: Colors.white
-                        .withValues(alpha: 0.62),
-                    fontSize: 11,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -720,27 +592,15 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget inputArea() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(
-        10,
-        8,
-        10,
-        10,
-      ),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
       decoration: BoxDecoration(
-        color: AppColors.surface
-            .withValues(alpha: 0.96),
-        border: Border(
-          top: BorderSide(
-            color:
-                Colors.white.withValues(alpha: 0.07),
-          ),
-        ),
+        color: AppColors.surface.withValues(alpha: 0.92),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
         top: false,
         child: Row(
-          crossAxisAlignment:
-              CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
               child: TextField(
@@ -748,106 +608,67 @@ class _ChatScreenState extends State<ChatScreen> {
                 enabled: !isTyping,
                 minLines: 1,
                 maxLines: 4,
-                textCapitalization:
-                    TextCapitalization.sentences,
+                textCapitalization: TextCapitalization.sentences,
                 style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
+                  color: AppColors.textPrimary,
+                  fontSize: 14,
                 ),
                 onSubmitted: (_) {
-                  if (!isTyping) {
-                    sendMessage();
-                  }
+                  if (!isTyping) sendMessage();
                 },
                 decoration: InputDecoration(
-                  hintText:
-                      "Tulis perasaanmu...",
-                  hintStyle: TextStyle(
-                    color: Colors.white
-                        .withValues(alpha: 0.32),
-                    fontSize: 13,
+                  hintText: selectedService == 'Informasi'
+                      ? "Tulis pertanyaanmu..."
+                      : "Tulis pesanmu...",
+                  hintStyle: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 14,
                   ),
                   filled: true,
-                  fillColor:
-                      Colors.white.withValues(
-                    alpha: 0.045,
-                  ),
-                  contentPadding:
-                      const EdgeInsets.symmetric(
-                    horizontal: 17,
-                    vertical: 12,
+                  fillColor: AppColors.glass,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 13,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(23),
-                    borderSide: BorderSide(
-                      color: Colors.white
-                          .withValues(alpha: 0.06),
-                    ),
+                    borderRadius: BorderRadius.circular(26),
+                    borderSide: BorderSide.none,
                   ),
-                  enabledBorder:
-                      OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(23),
-                    borderSide: BorderSide(
-                      color: Colors.white
-                          .withValues(alpha: 0.06),
-                    ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(26),
+                    borderSide: BorderSide.none,
                   ),
-                  focusedBorder:
-                      OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(23),
-                    borderSide:
-                        const BorderSide(
-                      color: AppColors.primaryDeep,
+                  disabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(26),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(26),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
                       width: 1.2,
                     ),
                   ),
                 ),
               ),
             ),
-
-            const SizedBox(width: 8),
-
+            const SizedBox(width: 10),
             GestureDetector(
-              onTap: isTyping
-                  ? null
-                  : () => sendMessage(),
+              onTap: isTyping ? null : () => sendMessage(),
               child: AnimatedContainer(
-                duration:
-                    const Duration(milliseconds: 200),
-                width: 48,
-                height: 48,
+                duration: const Duration(milliseconds: 200),
+                width: 50,
+                height: 50,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: isTyping
-                      ? LinearGradient(
-                          colors: [
-                            Colors.white
-                                .withValues(alpha: 0.08),
-                            Colors.white
-                                .withValues(alpha: 0.05),
-                          ],
-                        )
-                      : const LinearGradient(
-                          colors: [
-                            AppColors.primaryDeep,
-                            AppColors.primary,
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                  color: isTyping ? AppColors.border : AppColors.primary,
                   boxShadow: isTyping
                       ? []
                       : [
                           BoxShadow(
-                            color: purple
-                                .withValues(
-                              alpha: 0.30,
-                            ),
-                            blurRadius: 15,
-                            spreadRadius: 1,
+                            color: AppColors.primary.withValues(alpha: 0.35),
+                            blurRadius: 14,
+                            offset: const Offset(0, 5),
                           ),
                         ],
                 ),
@@ -856,16 +677,15 @@ class _ChatScreenState extends State<ChatScreen> {
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child:
-                              CircularProgressIndicator(
+                          child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white54,
+                            color: AppColors.primary,
                           ),
                         )
                       : const Icon(
                           Icons.send_rounded,
                           color: Colors.white,
-                          size: 21,
+                          size: 22,
                         ),
                 ),
               ),
@@ -883,163 +703,40 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bg,
-
-      // ==========================================================
-      // APP BAR
-      // ==========================================================
-
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: true,
-
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
-            size: 20,
-          ),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-
-        title: const Text(
-          "Chat",
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-
-      // ==========================================================
-      // BODY
-      // ==========================================================
-
-      body: Stack(
-        children: [
-          // -------------------------------------------------------
-          // BACKGROUND
-          // -------------------------------------------------------
-
-          Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(
-                    0,
-                    -0.55,
-                  ),
-                  radius: 1.25,
-                  colors: [
-                    AppColors.surfaceTint,
-                    AppColors.surface,
-                    AppColors.background,
-                  ],
-                  stops: [
-                    0.0,
-                    0.48,
-                    1.0,
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // -------------------------------------------------------
-          // PURPLE GLOW
-          // -------------------------------------------------------
-
-          Positioned(
-            top: -100,
-            right: -100,
-            child: _GlowCircle(
-              size: 260,
-              color: AppColors.primary,
-            ),
-          ),
-
-          // -------------------------------------------------------
-          // CYAN GLOW
-          // -------------------------------------------------------
-
-          Positioned(
-            bottom: 120,
-            left: -120,
-            child: _GlowCircle(
-              size: 250,
-              color: AppColors.accentTeal,
-            ),
-          ),
-
-          // -------------------------------------------------------
-          // CONTENT
-          // -------------------------------------------------------
-
-          Column(
+      backgroundColor: AppColors.background,
+      body: AppBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
             children: [
-              // Header
               buildHeader(),
-
-              // Welcome
-              welcomeCard(),
-
-              // Chat
+              serviceSelector(),
               Expanded(
                 child: messages.isEmpty
                     ? _emptyChat()
                     : ListView.builder(
-                        controller:
-                            scrollController,
-                        padding:
-                            const EdgeInsets.fromLTRB(
-                          12,
-                          4,
-                          12,
-                          12,
-                        ),
-                        itemCount:
-                            messages.length,
-                        itemBuilder:
-                            (context, index) {
-                          final msg =
-                              messages[index];
-
-                          final bool isUser =
-                              msg["sender"] ==
-                                  "user";
+                        controller: scrollController,
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                        itemCount: messages.length,
+                        itemBuilder: (context, index) {
+                          final msg = messages[index];
+                          final bool isUser = msg["sender"] == "user";
 
                           return Row(
-                            mainAxisAlignment:
-                                isUser
-                                    ? MainAxisAlignment
-                                        .end
-                                    : MainAxisAlignment
-                                        .start,
-                            crossAxisAlignment:
-                                CrossAxisAlignment.end,
+                            mainAxisAlignment: isUser
+                                ? MainAxisAlignment.end
+                                : MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               if (!isUser) ...[
-                                botAvatar(),
-                                const SizedBox(
-                                  width: 7,
-                                ),
+                                const RobotAvatar(size: 38),
+                                const SizedBox(width: 8),
                               ],
-
-                              bubble(
-                                msg["text"]
-                                    .toString(),
-                                isUser,
+                              Flexible(
+                                child: bubble(msg["text"].toString(), isUser),
                               ),
-
                               if (isUser) ...[
-                                const SizedBox(
-                                  width: 7,
-                                ),
+                                const SizedBox(width: 8),
                                 userAvatar(),
                               ],
                             ],
@@ -1047,22 +744,13 @@ class _ChatScreenState extends State<ChatScreen> {
                         },
                       ),
               ),
-
-              // Typing
-              if (isTyping)
-                typingIndicator(),
-
-              // Suggestions
-              if (!isTyping)
-                suggestionsWidget(),
-
-              const SizedBox(height: 7),
-
-              // Input
+              if (isTyping) typingIndicator(),
+              if (!isTyping) suggestionsWidget(),
+              const SizedBox(height: 8),
               inputArea(),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1073,99 +761,47 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _emptyChat() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 35,
-        ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 35),
         child: Column(
-          mainAxisAlignment:
-              MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Logo
-            Container(
-              width: 82,
-              height: 82,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [
-                    AppColors.primaryLight,
-                    AppColors.primaryDeep,
-                    AppColors.accentTeal,
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: purple.withValues(
-                      alpha: 0.22,
-                    ),
-                    blurRadius: 30,
-                    spreadRadius: 2,
-                  ),
-                ],
-              ),
-              child: Container(
-                margin: const EdgeInsets.all(4),
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.surface,
-                ),
-                child: const Icon(
-                  Icons.psychology_rounded,
-                  color: AppColors.primaryLight,
-                  size: 39,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            const Text(
-              "Apa yang sedang kamu rasakan?",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
+            const RobotImage(size: 120),
+            const SizedBox(height: 14),
             Text(
-              "Ceritakan apa saja. Aku akan "
-              "mendengarkan dan menemanimu.",
+              selectedService == 'Informasi'
+                  ? "Informasi apa yang kamu butuhkan?"
+                  : "Apa yang sedang kamu rasakan?",
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color:
-                    Colors.white.withValues(
-                  alpha: 0.45,
-                ),
-                fontSize: 12,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              selectedService == 'Informasi'
+                  ? "Tanyakan hal seputar stres, kecemasan, emosi, dan kesehatan mental mahasiswa."
+                  : "Ceritakan apa saja. Aku akan mendengarkan dan menemanimu.",
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12.5,
                 height: 1.5,
               ),
             ),
-
-            const SizedBox(height: 18),
-
-            Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.center,
+            const SizedBox(height: 14),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.favorite_rounded,
-                  color: AppColors.primaryLight,
-                  size: 14,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  "Kamu tidak harus menghadapi semuanya sendiri",
-                  style: TextStyle(
-                    color: Colors.white
-                        .withValues(alpha: 0.35),
-                    fontSize: 10,
+                Icon(Icons.favorite_rounded,
+                    color: AppColors.primaryLight, size: 14),
+                SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    "Kamu tidak harus menghadapi semuanya sendiri",
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 11),
                   ),
                 ),
               ],
@@ -1184,43 +820,8 @@ class _ChatScreenState extends State<ChatScreen> {
   void dispose() {
     controller.dispose();
     scrollController.dispose();
-    tts.stop();
+    TtsService.stop();
     super.dispose();
-  }
-}
-
-// ==================================================================
-// GLOW CIRCLE
-// ==================================================================
-
-class _GlowCircle extends StatelessWidget {
-  final double size;
-  final Color color;
-
-  const _GlowCircle({
-    required this.size,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color.withValues(alpha: 0.05),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.09),
-              blurRadius: 100,
-              spreadRadius: 35,
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 
@@ -1231,13 +832,10 @@ class _GlowCircle extends StatelessWidget {
 class _TypingDot extends StatefulWidget {
   final int delay;
 
-  const _TypingDot({
-    required this.delay,
-  });
+  const _TypingDot({required this.delay});
 
   @override
-  State<_TypingDot> createState() =>
-      _TypingDotState();
+  State<_TypingDot> createState() => _TypingDotState();
 }
 
 class _TypingDotState extends State<_TypingDot>
@@ -1250,9 +848,12 @@ class _TypingDotState extends State<_TypingDot>
 
     animationController = AnimationController(
       vsync: this,
-      duration:
-          const Duration(milliseconds: 800),
-    )..repeat(reverse: true);
+      duration: const Duration(milliseconds: 800),
+    );
+
+    Future.delayed(Duration(milliseconds: widget.delay), () {
+      if (mounted) animationController.repeat(reverse: true);
+    });
   }
 
   @override
@@ -1264,21 +865,18 @@ class _TypingDotState extends State<_TypingDot>
   @override
   Widget build(BuildContext context) {
     return FadeTransition(
-      opacity: Tween<double>(
-        begin: 0.25,
-        end: 1.0,
-      ).animate(
+      opacity: Tween<double>(begin: 0.25, end: 1.0).animate(
         CurvedAnimation(
           parent: animationController,
           curve: Curves.easeInOut,
         ),
       ),
       child: Container(
-        width: 5,
-        height: 5,
+        width: 6,
+        height: 6,
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          color: AppColors.primaryLight,
+          color: AppColors.primary,
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_style.dart';
 
@@ -29,6 +30,7 @@ class AppTheme {
         fontWeight: FontWeight.w600,
       ),
       iconTheme: IconThemeData(color: Colors.white),
+      systemOverlayStyle: SystemUiOverlayStyle.light,
     ),
 
     textTheme: const TextTheme(
@@ -64,6 +66,18 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
       ),
+    ),
+
+    dialogTheme: DialogThemeData(
+      backgroundColor: AppColors.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    ),
+
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: AppColors.surfaceHigh,
+      contentTextStyle: const TextStyle(color: Colors.white),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
 
     iconTheme: const IconThemeData(color: Colors.white),

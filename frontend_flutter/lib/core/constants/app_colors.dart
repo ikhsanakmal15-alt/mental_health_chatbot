@@ -20,6 +20,8 @@ class AppColors {
   static const Color card = Color(0xFF181A33);
   static const Color surfaceTint = Color(0xFF1E1A3F);
 
+  static const Color onPrimary = Colors.white;
+
   // ---------------- TEXT ----------------
   static const Color textPrimary = Colors.white;
   static const Color textSecondary = Color(0xB3FFFFFF); // 70%
@@ -58,4 +60,29 @@ class AppColors {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
+
+  // ---------------- TAMBAHAN TEMA UNGU GELAP ----------------
+  static const Color surfaceHigh = Color(0xFF211F45);
+  static const Color backgroundTop = Color(0xFF1B1546);
+  static const Color backgroundBottom = Color(0xFF0A0B1A);
+
+  static const LinearGradient pageGradient = LinearGradient(
+    colors: [backgroundTop, backgroundBottom],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+
+  static const LinearGradient heroGradient = LinearGradient(
+    colors: [Color(0xFF6B45F0), Color(0xFF3A2A8A)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static List<BoxShadow> softShadow = [
+    BoxShadow(
+      color: const Color(0xFF7C4DFF).withValues(alpha: 0.14),
+      blurRadius: 18,
+      offset: const Offset(0, 6),
+    ),
+  ];
 }

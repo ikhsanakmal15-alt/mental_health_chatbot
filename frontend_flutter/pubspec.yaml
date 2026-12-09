@@ -1,3 +1,4 @@
+
 name: chatbot_mobile
 description: "A new Flutter project"
 
@@ -6,7 +7,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
+  sdk: ">=3.4.0 <4.0.0"
 
 dependencies:
   flutter:
@@ -23,7 +24,7 @@ dependencies:
   shared_preferences: ^2.2.3
 
   # TEXT TO SPEECH (VOICE OUTPUT)
-  flutter_tts: ^4.0.2
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:

@@ -2,12 +2,15 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_style.dart';
 import '../../models/content_item.dart';
 import '../../services/content_repository.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/content_widgets.dart';
+import '../../widgets/robot_image.dart';
+import '../../widgets/service_card.dart';
 import '../article/article_screen.dart';
 import '../chat/chat_screen.dart';
 import '../counselor/counselor_screen.dart';
@@ -19,10 +22,15 @@ class HomeScreen extends StatefulWidget {
   final String userName;
   final String userEmail;
 
+  /// Dipanggil untuk pindah tab di navigasi bawah
+  /// (1 = Chat AI, 2 = Riwayat, 3 = Tips, 4 = Profil).
+  final ValueChanged<int>? onOpenTab;
+
   const HomeScreen({
     super.key,
     required this.userName,
     required this.userEmail,
+    this.onOpenTab,
   });
 
   @override
@@ -90,6 +98,15 @@ class _HomeScreenState extends State<HomeScreen> {
   void _push(Widget page) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
+  /// Pindah tab bila tersedia, kalau tidak buka sebagai halaman baru.
+  void _goTab(int tab, Widget fallback) {
+    if (widget.onOpenTab != null) {
+      widget.onOpenTab!(tab);
+    } else {
+      _push(fallback);
+    }
+  }
+
   void _openProfile() => _push(
         ProfileScreen(
           userName: widget.userName,
@@ -117,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: SafeArea(
           bottom: false,
           child: RefreshIndicator(
-            color: AppColors.primaryLight,
+            color: AppColors.primary,
             backgroundColor: AppColors.surface,
             onRefresh: () async {
               await Future.wait([
@@ -129,10 +146,35 @@ class _HomeScreenState extends State<HomeScreen> {
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(
-                  AppSpace.page, 12, AppSpace.page, 120),
+                  AppSpace.page, 12, AppSpace.page, 28),
               children: [
                 _header(name),
-                const SizedBox(height: 22),
+                const SizedBox(height: 18),
+                FadeSlideIn(child: _assistantWelcome()),
+                const SizedBox(height: 24),
+
+                // ---------------- PILIH LAYANAN ----------------
+                const Text('Pilih Layanan Chat', style: AppText.h2),
+                const SizedBox(height: 12),
+                ServiceCard(
+                  title: 'Informasi',
+                  subtitle: 'Penjelasan, tips, dan edukasi seputar kesehatan mental',
+                  icon: Icons.menu_book_rounded,
+                  imageAsset: AppAssets.serviceInfo,
+                  color: AppColors.primary,
+                  onTap: () => _push(const ChatScreen(initialService: 'Informasi')),
+                ),
+                const SizedBox(height: 10),
+                ServiceCard(
+                  title: 'Konsultasi',
+                  subtitle: 'Ceritakan perasaanmu, dapatkan dukungan awal dan saran',
+                  icon: Icons.favorite_rounded,
+                  imageAsset: AppAssets.serviceConsult,
+                  color: AppColors.accentRose,
+                  onTap: () => _push(const ChatScreen(initialService: 'Konsultasi')),
+                ),
+
+                const SizedBox(height: 26),
 
                 // ---------------- TIP HARI INI ----------------
                 FadeSlideIn(
@@ -142,13 +184,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 26),
                 _moodSection(),
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 26),
                 _quickAccess(),
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 26),
                 SectionHeader(
                   title: 'Untuk kamu',
                   subtitle: 'Berganti setiap kamu datang',
@@ -156,7 +198,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     onPressed: () => _push(const ArticleScreen()),
                     child: const Text(
                       'Lihat artikel',
-                      style: TextStyle(color: AppColors.primaryLight),
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -180,48 +225,146 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ===========================================================
-  // HEADER
+  // HEADER (logo robot + sapaan + avatar profil)
   // ===========================================================
   Widget _header(String name) {
     final initial = name.isNotEmpty ? name[0].toUpperCase() : 'M';
 
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${ContentRepository.greeting()},',
-                style: AppText.body,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.h1,
-              ),
-            ],
-          ),
-        ),
-        GestureDetector(
-          onTap: _openProfile,
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
-              borderRadius: BorderRadius.circular(16),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Row(
+        children: [
+          const RobotAvatar(size: 54),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${ContentRepository.greeting()},',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12.5,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const Text(
+                  'MindCare AI • Kesehatan Mental Mahasiswa',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                ),
+              ],
             ),
-            alignment: Alignment.center,
-            child: Text(
-              initial,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: _openProfile,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                gradient: AppColors.primaryGradient,
+                shape: BoxShape.circle,
               ),
+              alignment: Alignment.center,
+              child: Text(
+                initial,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================
+  // ROBOT + BUBBLE SAPAAN
+  // ===========================================================
+  Widget _assistantWelcome() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        const RobotImage(size: 124),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: AppColors.softShadow,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Halo! 👋',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Aku MindCare AI. Siap menemani kamu kapan saja. '
+                  'Stres, cemas, atau butuh informasi? Yuk, mulai chat! 💜',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12.5,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                GestureDetector(
+                  onTap: () => _goTab(1, const ChatScreen()),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Mulai chat AI',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        SizedBox(width: 6),
+                        Icon(Icons.arrow_forward_rounded,
+                            size: 15, color: Colors.white),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -264,9 +407,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             ActionChip(
                               backgroundColor:
-                                  AppColors.primary.withValues(alpha: 0.18),
+                                  AppColors.primary.withValues(alpha: 0.12),
                               side: BorderSide.none,
-                              label: const Text('Lihat tips yang cocok'),
+                              label: const Text(
+                                'Lihat tips yang cocok',
+                                style: TextStyle(color: AppColors.primaryLight),
+                              ),
                               onPressed: () => _push(
                                 TipsScreen(
                                   initialCategory:
@@ -277,8 +423,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             ActionChip(
                               backgroundColor: AppColors.glass,
                               side: BorderSide.none,
-                              label: const Text('Bercerita ke AI'),
-                              onPressed: () => _push(const ChatScreen()),
+                              label: const Text(
+                                'Bercerita ke AI',
+                                style: TextStyle(color: AppColors.primaryLight),
+                              ),
+                              onPressed: () => _push(
+                                const ChatScreen(initialService: 'Konsultasi'),
+                              ),
                             ),
                           ],
                         ),
@@ -305,13 +456,12 @@ class _HomeScreenState extends State<HomeScreen> {
             height: 52,
             decoration: BoxDecoration(
               color: active
-                  ? AppColors.primary.withValues(alpha: 0.25)
+                  ? AppColors.primary.withValues(alpha: 0.16)
                   : AppColors.glass,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: active
-                    ? AppColors.primary.withValues(alpha: 0.7)
-                    : Colors.transparent,
+                color: active ? AppColors.primary : Colors.transparent,
+                width: 1.4,
               ),
             ),
             alignment: Alignment.center,
@@ -321,7 +471,8 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(
             m.label,
             style: AppText.caption.copyWith(
-              color: active ? Colors.white : AppColors.textMuted,
+              color: active ? AppColors.primaryLight : AppColors.textMuted,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
         ],
@@ -336,12 +487,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        _quick('Chat AI', Icons.chat_bubble_rounded, AppColors.primaryLight,
-            () => _push(const ChatScreen())),
+        _quick('Chat AI', Icons.chat_bubble_rounded, AppColors.primary,
+            () => _goTab(1, const ChatScreen())),
         _quick('Tips', Icons.lightbulb_rounded, AppColors.accentAmber,
-            () => _push(const TipsScreen())),
-        _quick('Riwayat', Icons.history_rounded, AppColors.accentTeal,
-            () => _push(const HistoryScreen())),
+            () => _goTab(3, const TipsScreen())),
+        _quick('Riwayat', Icons.access_time_filled_rounded,
+            AppColors.accentTeal, () => _goTab(2, const HistoryScreen())),
         _quick('Konselor', Icons.people_alt_rounded, AppColors.accentGreen,
             () => _push(const CounselorScreen())),
       ],
@@ -366,6 +517,7 @@ class _HomeScreenState extends State<HomeScreen> {
               label,
               style: AppText.caption.copyWith(
                 color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
